@@ -1,9 +1,17 @@
 import { useEffect, useState } from 'react'
 import { Link, createFileRoute } from '@tanstack/react-router'
-import { ArrowRight, Package, Plus, Tag } from 'lucide-react'
-import { ApiError, productsApi } from '../../lib/api'
+import {
+  ArrowRight,
+  FolderTree,
+  Image as ImageIcon,
+  Package,
+  Plus,
+  Tag,
+  Users,
+} from 'lucide-react'
+import { ApiError, dashboardApi } from '../../lib/api'
 import type { Product } from '../../lib/types'
-import { formatDate, formatProductPrice } from '../../lib/format'
+import { formatDateTime, formatProductPrice } from '../../lib/format'
 import {
   Alert,
   Card,
@@ -15,21 +23,27 @@ export const Route = createFileRoute('/admin/')({
   component: AdminDashboard,
 })
 
+type DashboardData = {
+  tenant?: { name?: string }
+  stats?: Record<string, number>
+  products_by_category?: Array<{ id: string; name: string; products_count: number }>
+  recent_products?: Array<Product>
+  recent_galleries?: Array<{ id: string; image: string; title: string | null }>
+  recent_activities?: Array<{ id: string; event: string; model_type: string; created_at: string | null }>
+}
+
 function AdminDashboard() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
-  const [totalProducts, setTotalProducts] = useState(0)
-  const [products, setProducts] = useState<Array<Product>>([])
+  const [data, setData] = useState<DashboardData | null>(null)
 
   useEffect(() => {
     let cancelled = false
-
-    productsApi
-      .list({ per_page: 15, page: 1 })
-      .then((result) => {
+    dashboardApi
+      .get()
+      .then((result: any) => {
         if (cancelled) return
-        setTotalProducts(result.meta.total)
-        setProducts(result.data)
+        setData(result as DashboardData)
       })
       .catch((err) => {
         if (cancelled) return
@@ -38,11 +52,13 @@ function AdminDashboard() {
       .finally(() => {
         if (!cancelled) setLoading(false)
       })
-
     return () => {
       cancelled = true
     }
   }, [])
+
+  const stats = data?.stats ?? {}
+  const products = data?.recent_products ?? []
 
   return (
     <div className="space-y-8">
@@ -52,7 +68,7 @@ function AdminDashboard() {
             Dashboard
           </h1>
           <p className="mt-1.5 text-sm text-slate-500">
-            Kelola katalog produk Hawaii Osulor.
+            {data?.tenant?.name ? `Ringkasan ${data.tenant.name}.` : 'Kelola katalog produk Hawaii Osulor.'}
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -69,39 +85,69 @@ function AdminDashboard() {
 
       {error ? <Alert type="error" message={error} /> : null}
 
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        {[
+          { label: 'Produk', value: stats.products, icon: Package },
+          { label: 'Kategori', value: stats.categories, icon: FolderTree },
+          { label: 'Unit', value: stats.units, icon: Tag },
+          { label: 'Galeri', value: stats.galleries, icon: ImageIcon },
+          { label: 'Staff', value: stats.staff, icon: Users },
+          { label: 'Promo', value: stats.promo_products, icon: Tag },
+          { label: 'Call for Price', value: stats.call_for_price, icon: Package },
+          { label: 'Stok Total', value: stats.total_stock, icon: Package },
+        ].map((item) => {
+          const Icon = item.icon
+          return (
+            <Card key={item.label} className="p-5">
+              <div className="flex items-center justify-between">
+                <p className="text-sm font-medium text-slate-500">{item.label}</p>
+                <Icon className="h-4 w-4 text-slate-400" aria-hidden="true" />
+              </div>
+              <p className="mt-2 text-2xl font-semibold text-slate-900">
+                {loading ? '…' : item.value}
+              </p>
+            </Card>
+          )
+        })}
+      </div>
+
+      {data?.products_by_category && data.products_by_category.length > 0 ? (
+        <Card title="Produk per Kategori" description="Jumlah produk pada tiap kategori.">
+          <ul className="divide-y divide-slate-200">
+            {data.products_by_category.map((category) => (
+              <li key={category.id} className="flex items-center justify-between py-2.5">
+                <span className="text-sm text-slate-700">{category.name}</span>
+                <span className="inline-flex min-w-[32px] justify-center rounded-md bg-slate-100 px-2 py-1 text-xs font-semibold text-slate-700">
+                  {category.products_count}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      ) : null}
+
       <Card
-        title="Produk"
+        title="Produk Terbaru"
         description={
           loading
             ? 'Memuat produk…'
-            : `${totalProducts} produk terdaftar di katalog.`
+            : `${stats.products || products.length} produk terdaftar di katalog.`
         }
       >
         {loading ? (
           <div className="space-y-3">
             {[0, 1, 2].map((item) => (
-              <div
-                key={item}
-                className="h-16 animate-pulse rounded-lg bg-slate-100"
-              />
+              <div key={item} className="h-16 animate-pulse rounded-lg bg-slate-100" />
             ))}
           </div>
         ) : products.length === 0 ? (
           <div className="rounded-lg border border-dashed border-slate-300 px-5 py-12 text-center">
-            <Tag
-              className="mx-auto h-8 w-8 text-slate-300"
-              aria-hidden="true"
-            />
-            <p className="mt-3 text-sm font-medium text-slate-700">
-              Belum ada produk
-            </p>
+            <Tag className="mx-auto h-8 w-8 text-slate-300" aria-hidden="true" />
+            <p className="mt-3 text-sm font-medium text-slate-700">Belum ada produk</p>
             <p className="mt-1 text-xs text-slate-500">
               Tambahkan produk pertama untuk mulai mengisi katalog.
             </p>
-            <Link
-              to="/admin/products/new"
-              className={`${primaryButtonClass} mt-5`}
-            >
+            <Link to="/admin/products/new" className={`${primaryButtonClass} mt-5`}>
               <Plus className="h-4 w-4" aria-hidden="true" />
               Tambah Produk
             </Link>
@@ -123,30 +169,19 @@ function AdminDashboard() {
                         className="h-full w-full object-cover"
                       />
                     ) : (
-                      <Package
-                        className="h-5 w-5 text-slate-300"
-                        aria-hidden="true"
-                      />
+                      <Package className="h-5 w-5 text-slate-300" aria-hidden="true" />
                     )}
                   </span>
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-medium text-slate-900">
-                      {product.name}
-                    </p>
+                    <p className="truncate text-sm font-medium text-slate-900">{product.name}</p>
                     <p className="mt-0.5 truncate text-xs text-slate-500">
-                      {product.category?.name ?? 'Tanpa kategori'} ·{' '}
-                      {formatProductPrice(product)}
+                      {product.category?.name ?? 'Tanpa kategori'} · {formatProductPrice(product)}
                     </p>
                   </div>
                   <div className="hidden shrink-0 text-right sm:block">
-                    <p className="text-xs text-slate-500">
-                      {formatDate(product.updated_at)}
-                    </p>
+                    <p className="text-xs text-slate-500">{formatDateTime(product.updated_at)}</p>
                   </div>
-                  <ArrowRight
-                    className="h-4 w-4 shrink-0 text-slate-400"
-                    aria-hidden="true"
-                  />
+                  <ArrowRight className="h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" />
                 </Link>
               </li>
             ))}
