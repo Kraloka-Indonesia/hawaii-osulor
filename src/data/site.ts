@@ -31,7 +31,6 @@ export const NAV_LINKS = [
 export type HeroSlide = {
   image: string
   imageAlt: string
-  kicker: string
   title: string
   accent: string
   description: string
@@ -41,7 +40,6 @@ export const HERO_SLIDES: HeroSlide[] = [
   {
     image: '/hero/slide-1.jpg',
     imageAlt: 'Deretan pakaian tropis di rak gantung',
-    kicker: 'Apparel For All',
     title: 'Gaya Tropis',
     accent: 'untuk semua.',
     description:
@@ -50,7 +48,6 @@ export const HERO_SLIDES: HeroSlide[] = [
   {
     image: '/products/dress-riviera.jpg',
     imageAlt: 'Model memakai dress putih dengan latar langit biru',
-    kicker: 'Women Deserve The Best',
     title: 'Ringan & Anggun',
     accent: 'sepanjang hari.',
     description:
@@ -59,7 +56,6 @@ export const HERO_SLIDES: HeroSlide[] = [
   {
     image: '/products/kemeja-aloha.jpg',
     imageAlt: 'Kemeja linen biru bermotif tropis',
-    kicker: 'Timeless Fits For Men',
     title: 'Santai & Rapi',
     accent: 'dalam satu gaya.',
     description:
@@ -132,7 +128,8 @@ export const PRODUCTS: Product[] = [
   {
     id: 'kemeja-linen-aloha',
     name: 'Kemeja Linen Aloha',
-    description: 'Kemeja linen adem dengan motif tropis halus untuk gaya santai harian.',
+    description:
+      'Kemeja linen adem dengan motif tropis halus untuk gaya santai harian.',
     price: 'Rp 189.000',
     badge: 'Best Seller',
     code: '#HO-17080',
@@ -143,7 +140,8 @@ export const PRODUCTS: Product[] = [
   {
     id: 'kaos-oversize-breeze',
     name: 'Kaos Oversize Breeze',
-    description: 'Kaos katun oversized yang lembut, ringan, dan mudah dipadukan.',
+    description:
+      'Kaos katun oversized yang lembut, ringan, dan mudah dipadukan.',
     price: 'Rp 99.000',
     badge: 'Favorit',
     code: '#HO-81260',
@@ -165,7 +163,8 @@ export const PRODUCTS: Product[] = [
   {
     id: 'kacamata-pantai',
     name: 'Kacamata Pantai',
-    description: 'Kacamata lensa gelap dengan bingkai ringan, pelengkap gaya pantai.',
+    description:
+      'Kacamata lensa gelap dengan bingkai ringan, pelengkap gaya pantai.',
     price: 'Hubungi untuk Harga',
     badge: 'Baru',
     code: '#HO-91091',

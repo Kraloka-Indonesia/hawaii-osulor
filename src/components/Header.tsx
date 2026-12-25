@@ -29,7 +29,11 @@ export default function Header() {
       }`}
     >
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:h-20 lg:px-8">
-        <a href="/#beranda" className="flex shrink-0 items-center gap-3" aria-label="Hawaii Osulor - Beranda">
+        <a
+          href="/#beranda"
+          className="flex shrink-0 items-center gap-3"
+          aria-label="Hawaii Osulor - Beranda"
+        >
           <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-none bg-white sm:h-14 sm:w-14">
             <img
               src="/logo.webp"
@@ -39,7 +43,10 @@ export default function Header() {
           </span>
         </a>
 
-        <nav className="hidden items-center gap-7 lg:flex" aria-label="Navigasi utama">
+        <nav
+          className="hidden items-center gap-7 lg:flex"
+          aria-label="Navigasi utama"
+        >
           {NAV_LINKS.map((link, index) => {
             const isActive = index === 0
             let linkClass = 'text-white/80 hover:text-white'
@@ -47,14 +54,15 @@ export default function Header() {
               linkClass = 'text-slate-600 hover:text-blue-700'
             }
             if (isActive) {
-              linkClass = scrolled || menuOpen ? 'text-blue-700' : 'text-sky-300'
+              linkClass =
+                scrolled || menuOpen ? 'text-blue-700' : 'text-sky-300'
             }
 
             return (
               <a
                 key={link.href}
                 href={link.href}
-                className={`font-mono text-[11px] font-medium tracking-[0.18em] uppercase transition-colors focus-visible:rounded-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-500 ${linkClass}`}
+                className={`font-sans text-[15px] font-medium tracking-normal normal-case transition-colors focus-visible:rounded-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-500 ${linkClass}`}
               >
                 {link.label}
               </a>
@@ -79,7 +87,7 @@ export default function Header() {
             href={WHATSAPP_URL}
             target="_blank"
             rel="noreferrer"
-            className={`hidden items-center gap-2 rounded-full px-4 py-2.5 font-mono text-[11px] font-medium tracking-[0.12em] uppercase transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 sm:inline-flex ${
+            className={`hidden items-center gap-2 rounded-full px-5 py-2.5 font-sans text-sm font-semibold tracking-normal normal-case transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 sm:inline-flex ${
               scrolled || menuOpen
                 ? 'bg-blue-700 text-white hover:bg-blue-800'
                 : 'border border-white/70 text-white hover:bg-white hover:text-blue-950'
@@ -101,20 +109,30 @@ export default function Header() {
             aria-expanded={menuOpen}
             aria-controls="mobile-menu"
           >
-            {menuOpen ? <X className="h-5 w-5" aria-hidden="true" /> : <Menu className="h-5 w-5" aria-hidden="true" />}
+            {menuOpen ? (
+              <X className="h-5 w-5" aria-hidden="true" />
+            ) : (
+              <Menu className="h-5 w-5" aria-hidden="true" />
+            )}
           </button>
         </div>
       </div>
 
       {menuOpen ? (
-        <div id="mobile-menu" className="border-t border-blue-100 bg-white px-4 py-4 lg:hidden">
-          <nav className="mx-auto flex max-w-7xl flex-col gap-1" aria-label="Navigasi mobile">
+        <div
+          id="mobile-menu"
+          className="border-t border-blue-100 bg-white px-4 py-4 lg:hidden"
+        >
+          <nav
+            className="mx-auto flex max-w-7xl flex-col gap-1"
+            aria-label="Navigasi mobile"
+          >
             {NAV_LINKS.map((link) => (
               <a
                 key={link.href}
                 href={link.href}
                 onClick={closeMenu}
-                className="rounded-xl px-3 py-3 font-mono text-xs font-medium tracking-[0.12em] text-slate-700 uppercase transition hover:bg-blue-50 hover:text-blue-700"
+                className="rounded-xl px-3 py-3 font-sans text-sm font-medium tracking-normal text-slate-700 normal-case transition hover:bg-blue-50 hover:text-blue-700"
               >
                 {link.label}
               </a>
@@ -124,7 +142,7 @@ export default function Header() {
               target="_blank"
               rel="noreferrer"
               onClick={closeMenu}
-              className="mt-2 inline-flex items-center justify-center gap-2 rounded-full bg-blue-700 px-4 py-3 font-mono text-xs font-medium tracking-[0.12em] text-white uppercase transition hover:bg-blue-800"
+              className="mt-2 inline-flex items-center justify-center gap-2 rounded-full bg-blue-700 px-4 py-3 font-sans text-sm font-semibold tracking-normal text-white normal-case transition hover:bg-blue-800"
             >
               <MessageCircle className="h-4 w-4" aria-hidden="true" />
               Chat WhatsApp

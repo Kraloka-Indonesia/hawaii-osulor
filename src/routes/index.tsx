@@ -68,7 +68,10 @@ function Hero() {
   }, [])
 
   return (
-    <section id="beranda" className="relative min-h-[100svh] overflow-hidden bg-blue-950">
+    <section
+      id="beranda"
+      className="relative min-h-[100svh] overflow-hidden bg-blue-950"
+    >
       {HERO_SLIDES.map((item, index) => (
         <div
           key={item.image}
@@ -77,7 +80,11 @@ function Hero() {
           }`}
           aria-hidden={index !== activeSlide}
         >
-          <img src={item.image} alt={item.imageAlt} className="h-full w-full object-cover" />
+          <img
+            src={item.image}
+            alt={item.imageAlt}
+            className="h-full w-full object-cover"
+          />
           <div className="absolute inset-0 bg-gradient-to-r from-blue-950/95 via-blue-950/60 to-blue-950/20" />
           <div className="absolute inset-0 bg-gradient-to-t from-blue-950/85 via-transparent to-blue-950/35" />
         </div>
@@ -91,14 +98,13 @@ function Hero() {
               <div
                 key={item.image}
                 className={`flex flex-col justify-end transition-opacity duration-700 [grid-area:1/1] ${
-                  isActive ? 'opacity-100' : 'pointer-events-none invisible opacity-0'
+                  isActive
+                    ? 'opacity-100'
+                    : 'pointer-events-none invisible opacity-0'
                 }`}
                 aria-hidden={!isActive}
               >
-                <p className="font-mono text-xs font-medium tracking-[0.32em] text-sky-300 uppercase">
-                  {item.kicker}
-                </p>
-                <h1 className="mt-4 font-display text-[clamp(3rem,9vw,8.5rem)] leading-[0.92] tracking-wide text-white uppercase">
+                <h1 className="font-display text-[clamp(3rem,9vw,8.5rem)] leading-[0.92] tracking-wide text-white uppercase">
                   {item.title}
                   <span className="block font-serif text-[0.48em] tracking-normal text-sky-200 italic normal-case">
                     {item.accent}
@@ -112,7 +118,7 @@ function Hero() {
                   <a
                     href="#produk"
                     tabIndex={isActive ? undefined : -1}
-                    className="inline-flex items-center justify-center gap-2 rounded-full bg-blue-600 px-7 py-3.5 font-mono text-xs font-medium tracking-[0.16em] text-white uppercase shadow-lg shadow-blue-950/20 transition hover:bg-blue-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                    className="inline-flex items-center justify-center gap-2 rounded-full bg-blue-600 px-7 py-3.5 font-sans text-sm font-semibold tracking-normal text-white normal-case shadow-lg shadow-blue-950/20 transition hover:bg-blue-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
                   >
                     Lihat Katalog
                     <ArrowDown className="h-4 w-4" aria-hidden="true" />
@@ -122,7 +128,7 @@ function Hero() {
                     target="_blank"
                     rel="noreferrer"
                     tabIndex={isActive ? undefined : -1}
-                    className="inline-flex items-center justify-center gap-2 rounded-full border border-white/70 px-7 py-3.5 font-mono text-xs font-medium tracking-[0.16em] text-white uppercase transition hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                    className="inline-flex items-center justify-center gap-2 rounded-full border border-white/70 px-7 py-3.5 font-sans text-sm font-semibold tracking-normal text-white normal-case transition hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
                   >
                     <MessageCircle className="h-4 w-4" aria-hidden="true" />
                     Pesan via WhatsApp
@@ -140,10 +146,12 @@ function Hero() {
             key={item.image}
             type="button"
             onClick={() => setActiveSlide(index)}
-            aria-label={`Tampilkan slide ${index + 1}: ${item.kicker}`}
+            aria-label={`Tampilkan slide ${index + 1}: ${item.title}`}
             aria-current={index === activeSlide}
             className={`w-1.5 rounded-full transition-all ${
-              index === activeSlide ? 'h-9 bg-sky-300' : 'h-3 bg-white/40 hover:bg-white/70'
+              index === activeSlide
+                ? 'h-9 bg-sky-300'
+                : 'h-3 bg-white/40 hover:bg-white/70'
             }`}
           />
         ))}
@@ -160,10 +168,7 @@ function App() {
       <section className="bg-white py-20 sm:py-24 lg:py-28">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="text-center">
-            <p className="font-mono text-[11px] font-medium tracking-[0.24em] text-blue-700 uppercase">
-              Our Collection
-            </p>
-            <h2 className="mt-3 font-display text-6xl leading-[0.9] tracking-wide text-slate-900 uppercase sm:text-7xl lg:text-8xl">
+            <h2 className="font-display text-6xl leading-[0.9] tracking-wide text-slate-900 uppercase sm:text-7xl lg:text-8xl">
               Explore Our{' '}
               <span className="font-serif text-[0.72em] tracking-normal text-blue-700 italic normal-case">
                 collection
@@ -188,13 +193,15 @@ function App() {
                   <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                 </span>
                 <div className="absolute inset-x-0 bottom-0 p-5 sm:p-6">
-                  <p className="font-mono text-[10px] font-medium tracking-[0.2em] text-sky-300 uppercase">
+                  <p className="font-sans text-xs font-semibold tracking-[0.08em] text-sky-300 normal-case">
                     {category.label}
                   </p>
                   <h3 className="mt-1 font-display text-5xl leading-none tracking-wide text-white uppercase">
                     {category.title}
                   </h3>
-                  <p className="mt-2 max-w-xs text-sm leading-6 text-blue-100">{category.description}</p>
+                  <p className="mt-2 max-w-xs text-sm leading-6 text-blue-100">
+                    {category.description}
+                  </p>
                 </div>
               </a>
             ))}
@@ -202,14 +209,14 @@ function App() {
         </div>
       </section>
 
-      <section id="tentang" className="scroll-mt-24 bg-[#F4F8FF] py-20 sm:py-24 lg:py-28">
+      <section
+        id="tentang"
+        className="scroll-mt-24 bg-[#F4F8FF] py-20 sm:py-24 lg:py-28"
+      >
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid gap-10 lg:grid-cols-[1.1fr_0.9fr] lg:items-end">
             <div>
-              <p className="font-mono text-[11px] font-medium tracking-[0.24em] text-blue-700 uppercase">
-                Tentang Hawaii Osulor
-              </p>
-              <h2 className="mt-4 max-w-3xl font-display text-6xl leading-[0.9] tracking-wide text-slate-900 uppercase sm:text-7xl lg:text-8xl">
+              <h2 className="max-w-3xl font-display text-6xl leading-[0.9] tracking-wide text-slate-900 uppercase sm:text-7xl lg:text-8xl">
                 Tropis yang santai,{' '}
                 <span className="font-serif text-[0.72em] tracking-normal text-blue-700 italic normal-case">
                   kualitas serius.
@@ -218,23 +225,31 @@ function App() {
             </div>
             <div className="space-y-4 text-base leading-7 text-slate-600">
               <p>
-                Hawaii Osulor adalah brand lokal yang menghadirkan pakaian dan aksesori bergaya tropis modern.
-                Setiap produk dipilih dari bahan nyaman, jahitan rapi, dan potongan yang mudah dipakai.
+                Hawaii Osulor adalah brand lokal yang menghadirkan pakaian dan
+                aksesori bergaya tropis modern. Setiap produk dipilih dari bahan
+                nyaman, jahitan rapi, dan potongan yang mudah dipakai.
               </p>
               <p>
-                Kami melayani pembelian ecer maupun grosir dan kemitraan. Proses pemesanan simpel:
-                pilih produk, lalu hubungi kami langsung lewat WhatsApp.
+                Kami melayani pembelian ecer maupun grosir dan kemitraan. Proses
+                pemesanan simpel: pilih produk, lalu hubungi kami langsung lewat
+                WhatsApp.
               </p>
             </div>
           </div>
 
-          <div id="keunggulan" className="mt-16 grid scroll-mt-24 gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
+          <div
+            id="keunggulan"
+            className="mt-16 grid scroll-mt-24 gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-4"
+          >
             {FEATURES.map((feature, index) => {
               const Icon = feature.icon
               return (
-                <article key={feature.title} className="border-t border-blue-200 pt-6">
+                <article
+                  key={feature.title}
+                  className="border-t border-blue-200 pt-6"
+                >
                   <div className="flex items-center justify-between">
-                    <span className="font-mono text-xs font-medium tracking-[0.2em] text-blue-700">
+                    <span className="font-sans text-sm font-semibold text-blue-700">
                       0{index + 1}
                     </span>
                     <span className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-blue-100 bg-white text-blue-700">
@@ -244,7 +259,9 @@ function App() {
                   <h3 className="mt-5 font-display text-4xl leading-none tracking-wide text-slate-900 uppercase">
                     {feature.title}
                   </h3>
-                  <p className="mt-3 text-sm leading-6 text-slate-600">{feature.description}</p>
+                  <p className="mt-3 text-sm leading-6 text-slate-600">
+                    {feature.description}
+                  </p>
                 </article>
               )
             })}
@@ -252,13 +269,13 @@ function App() {
         </div>
       </section>
 
-      <section id="produk" className="scroll-mt-24 bg-white py-20 sm:py-24 lg:py-28">
+      <section
+        id="produk"
+        className="scroll-mt-24 bg-white py-20 sm:py-24 lg:py-28"
+      >
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="text-center">
-            <p className="font-mono text-[11px] font-medium tracking-[0.24em] text-blue-700 uppercase">
-              Our Favorite
-            </p>
-            <h2 className="mt-3 font-display text-6xl leading-[0.9] tracking-wide text-slate-900 uppercase sm:text-7xl lg:text-8xl">
+            <h2 className="font-display text-6xl leading-[0.9] tracking-wide text-slate-900 uppercase sm:text-7xl lg:text-8xl">
               Produk{' '}
               <span className="font-serif text-[0.72em] tracking-normal text-blue-700 italic normal-case">
                 unggulan
@@ -279,20 +296,24 @@ function App() {
                     className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
                   />
                   {product.badge ? (
-                    <span className="absolute top-3 left-3 rounded-full bg-blue-700 px-3 py-1 font-mono text-[10px] font-medium tracking-[0.12em] text-white uppercase shadow-sm">
+                    <span className="absolute top-3 left-3 rounded-full bg-blue-700 px-3 py-1 font-sans text-[11px] font-semibold tracking-normal text-white normal-case shadow-sm">
                       {product.badge}
                     </span>
                   ) : null}
-                  <div className="absolute inset-x-0 bottom-0 flex items-center justify-between bg-blue-950/80 px-3 py-2 font-mono text-[10px] tracking-[0.08em] text-white uppercase backdrop-blur-sm">
+                  <div className="absolute inset-x-0 bottom-0 flex items-center justify-between bg-blue-950/80 px-3 py-2 font-sans text-[11px] font-medium text-white normal-case backdrop-blur-sm">
                     <span>{product.unit}</span>
                     <span>{product.code}</span>
                   </div>
                 </div>
 
                 <div className="flex flex-1 flex-col pt-4">
-                  <h3 className="font-serif text-2xl leading-tight text-slate-900">{product.name}</h3>
-                  <p className="mt-2 text-sm leading-6 text-slate-600">{product.description}</p>
-                  <p className="mt-4 font-mono text-xs font-medium tracking-[0.08em] text-blue-700 uppercase">
+                  <h3 className="font-serif text-2xl leading-tight text-slate-900">
+                    {product.name}
+                  </h3>
+                  <p className="mt-2 text-sm leading-6 text-slate-600">
+                    {product.description}
+                  </p>
+                  <p className="mt-4 font-sans text-sm font-semibold tracking-normal text-blue-700 normal-case">
                     {product.price}
                   </p>
 
@@ -301,10 +322,10 @@ function App() {
                     target="_blank"
                     rel="noreferrer"
                     aria-label={`Pesan ${product.name} via WhatsApp`}
-                    className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-full border border-blue-700 px-4 py-3 font-mono text-[11px] font-medium tracking-[0.14em] text-blue-700 uppercase transition hover:bg-blue-700 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
+                    className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-full border border-blue-700 px-4 py-3 font-sans text-sm font-semibold tracking-normal text-blue-700 normal-case transition hover:bg-blue-700 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
                   >
                     <MessageCircle className="h-4 w-4" aria-hidden="true" />
-                    Pesan via WA
+                    Pesan via WhatsApp
                   </a>
                 </div>
               </article>
@@ -322,22 +343,20 @@ function App() {
         />
         <div className="absolute inset-0 bg-blue-950/70" />
         <div className="relative mx-auto max-w-4xl px-4 text-center sm:px-6 lg:px-8">
-          <p className="font-mono text-[11px] font-medium tracking-[0.28em] text-sky-300 uppercase">
-            Grosir & Kemitraan
-          </p>
-          <h2 className="mt-4 font-display text-6xl leading-[0.86] tracking-wide text-white uppercase sm:text-8xl">
+          <h2 className="font-display text-6xl leading-[0.86] tracking-wide text-white uppercase sm:text-8xl">
             Simple Fashion,
             <span className="block font-serif text-[0.5em] tracking-normal text-sky-200 italic normal-case">
               lasting impressions.
             </span>
           </h2>
           <p className="mx-auto mt-6 max-w-2xl text-base leading-7 text-blue-100">
-            Mulai dari pembelian ecer sampai kebutuhan grosir, Hawaii Osulor siap membantu Anda
-            menemukan koleksi yang tepat dengan proses yang simpel.
+            Mulai dari pembelian ecer sampai kebutuhan grosir, Hawaii Osulor
+            siap membantu Anda menemukan koleksi yang tepat dengan proses yang
+            simpel.
           </p>
           <a
             href="#produk"
-            className="mt-8 inline-flex items-center justify-center gap-2 rounded-full bg-white px-7 py-3.5 font-mono text-xs font-medium tracking-[0.16em] text-blue-950 uppercase transition hover:bg-sky-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+            className="mt-8 inline-flex items-center justify-center gap-2 rounded-full bg-white px-7 py-3.5 font-sans text-sm font-semibold tracking-normal text-blue-950 normal-case transition hover:bg-sky-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
           >
             Jelajahi Koleksi
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -345,21 +364,22 @@ function App() {
         </div>
       </section>
 
-      <section id="kontak" className="scroll-mt-24 bg-white py-20 sm:py-24 lg:py-28">
+      <section
+        id="kontak"
+        className="scroll-mt-24 bg-white py-20 sm:py-24 lg:py-28"
+      >
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid overflow-hidden rounded-3xl border border-blue-100 bg-[#F4F8FF] lg:grid-cols-2">
             <div className="p-8 sm:p-12 lg:p-14">
-              <p className="font-mono text-[11px] font-medium tracking-[0.24em] text-blue-700 uppercase">
-                Visit Our Store
-              </p>
-              <h2 className="mt-4 font-display text-6xl leading-[0.9] tracking-wide text-slate-900 uppercase sm:text-7xl">
+              <h2 className="font-display text-6xl leading-[0.9] tracking-wide text-slate-900 uppercase sm:text-7xl">
                 Kunjungi{' '}
                 <span className="font-serif text-[0.72em] tracking-normal text-blue-700 italic normal-case">
                   toko kami
                 </span>
               </h2>
               <p className="mt-5 max-w-md text-base leading-7 text-slate-600">
-                Ingin melihat bahan dan potongan langsung? Mampir ke toko kami atau tanya lokasi lewat WhatsApp.
+                Ingin melihat bahan dan potongan langsung? Mampir ke toko kami
+                atau tanya lokasi lewat WhatsApp.
               </p>
 
               <div className="mt-8 space-y-5">
@@ -368,10 +388,12 @@ function App() {
                     <MapPin className="h-4 w-4" aria-hidden="true" />
                   </span>
                   <div>
-                    <p className="font-mono text-[10px] font-medium tracking-[0.18em] text-blue-700 uppercase">
+                    <p className="font-sans text-xs font-semibold tracking-normal text-blue-700 normal-case">
                       Alamat
                     </p>
-                    <p className="mt-1 text-sm leading-6 text-slate-700">{SITE.address}</p>
+                    <p className="mt-1 text-sm leading-6 text-slate-700">
+                      {SITE.address}
+                    </p>
                   </div>
                 </div>
 
@@ -380,7 +402,7 @@ function App() {
                     <Clock className="h-4 w-4" aria-hidden="true" />
                   </span>
                   <div>
-                    <p className="font-mono text-[10px] font-medium tracking-[0.18em] text-blue-700 uppercase">
+                    <p className="font-sans text-xs font-semibold tracking-normal text-blue-700 normal-case">
                       Jam Operasional
                     </p>
                     <ul className="mt-1 space-y-1 text-sm leading-6 text-slate-700">
@@ -399,7 +421,7 @@ function App() {
                   href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(SITE.address)}`}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center justify-center gap-2 rounded-full bg-blue-700 px-6 py-3 font-mono text-[11px] font-medium tracking-[0.14em] text-white uppercase transition hover:bg-blue-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
+                  className="inline-flex items-center justify-center gap-2 rounded-full bg-blue-700 px-6 py-3 font-sans text-sm font-semibold tracking-normal text-white normal-case transition hover:bg-blue-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
                 >
                   Buka di Google Maps
                   <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
@@ -408,7 +430,7 @@ function App() {
                   href={WHATSAPP_URL}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center justify-center gap-2 rounded-full border border-blue-200 bg-white px-6 py-3 font-mono text-[11px] font-medium tracking-[0.14em] text-blue-700 uppercase transition hover:border-blue-700 hover:bg-blue-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
+                  className="inline-flex items-center justify-center gap-2 rounded-full border border-blue-200 bg-white px-6 py-3 font-sans text-sm font-semibold tracking-normal text-blue-700 normal-case transition hover:border-blue-700 hover:bg-blue-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
                 >
                   <MessageCircle className="h-4 w-4" aria-hidden="true" />
                   Chat WhatsApp
@@ -433,7 +455,7 @@ function App() {
                 <p className="mt-5 font-display text-5xl leading-none tracking-wide text-slate-900 uppercase">
                   Bandung
                 </p>
-                <p className="mt-2 font-mono text-[10px] font-medium tracking-[0.22em] text-slate-600 uppercase">
+                <p className="mt-2 font-sans text-xs font-medium tracking-[0.06em] text-slate-600">
                   Jawa Barat, Indonesia
                 </p>
               </div>
