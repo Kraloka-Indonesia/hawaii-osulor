@@ -1,5 +1,13 @@
-export const SITE_URL = ((import.meta.env as Record<string, unknown>).VITE_SITE_URL as string | undefined)?.trim().replace(/\/+$/, '') || ''
-export const absoluteUrl = (path: string) => (SITE_URL ? `${SITE_URL}${path.startsWith('/') ? path : `/${path}`}` : null)
+export const SITE_URL =
+  (
+    (import.meta.env as Record<string, unknown>).VITE_SITE_URL as
+      string | undefined
+  )
+    ?.trim()
+    .replace(/\/+$/, '') || ''
+
+export const absoluteUrl = (path: string) =>
+  SITE_URL ? `${SITE_URL}${path.startsWith('/') ? path : `/${path}`}` : null
 
 export const SITE = {
   name: 'Hawaii Osulor',
@@ -24,45 +32,91 @@ export function productWhatsappUrl(productName: string) {
 }
 
 export const NAV_LINKS = [
-  { label: 'Beranda', href: '/#beranda' },
-  { label: 'Tentang Kami', href: '/#tentang' },
-  { label: 'Produk Unggulan', href: '/#produk' },
-  { label: 'Keunggulan', href: '/#keunggulan' },
-  { label: 'Kontak', href: '/#kontak' },
+  { label: 'Home', href: '/', exact: true },
+  { label: 'Men', href: '/men' },
+  { label: 'Women', href: '/women' },
+  { label: 'Kids', href: '/kids' },
+  { label: 'About', href: '/about' },
+  { label: 'Gallery', href: '/gallery' },
+]
+
+export type CollectionPage = {
+  title: string
+  kicker: string
+  description: string
+  href: string
+  image: string
+  imageAlt: string
+  keywords: Array<string>
+}
+
+export const COLLECTION_PAGES: CollectionPage[] = [
+  {
+    title: 'Men',
+    kicker: 'Endless Style',
+    description:
+      'Kemeja dan kaos santai dengan bahan adem untuk aktivitas harian.',
+    href: '/men',
+    image: '/products/kemeja-aloha.jpg',
+    imageAlt: 'Kemeja linen untuk koleksi pria',
+    keywords: ['men', 'pria', 'male', 'man'],
+  },
+  {
+    title: 'Women',
+    kicker: 'The Essential Frocks',
+    description: 'Dress dan atasan ringan untuk liburan dan hari aktif.',
+    href: '/women',
+    image: '/products/dress-riviera.jpg',
+    imageAlt: 'Dress putih untuk koleksi wanita',
+    keywords: ['women', 'wanita', 'female', 'woman'],
+  },
+  {
+    title: 'Kids',
+    kicker: 'Little Explorer',
+    description: 'Pakaian nyaman dan ringan untuk anak yang aktif bergerak.',
+    href: '/kids',
+    image: '/hero/kids-collection.png',
+    imageAlt: 'Anak-anak memakai pakaian tropis yang ceria',
+    keywords: ['kids', 'anak', 'child', 'children'],
+  },
 ]
 
 export type HeroSlide = {
   image: string
   imageAlt: string
+  kicker: string
   title: string
   accent: string
+  decorative?: string
   description: string
+  align: 'left' | 'right'
+  cta: 'products' | 'about' | 'none'
+  ctaLabel?: string
 }
 
 export const HERO_SLIDES: HeroSlide[] = [
   {
-    image: '/hero/slide-1.jpg',
-    imageAlt: 'Deretan pakaian tropis di rak gantung',
-    title: 'Gaya Tropis',
-    accent: 'untuk semua.',
-    description:
-      'Koleksi pakaian dan aksesori dengan bahan nyaman untuk aktivitas harian, liburan, sampai kebutuhan grosir Anda.',
-  },
-  {
     image: '/products/dress-riviera.jpg',
-    imageAlt: 'Model memakai dress putih dengan latar langit biru',
-    title: 'Ringan & Anggun',
-    accent: 'sepanjang hari.',
+    imageAlt: 'Model memakai dress putih di bawah langit biru',
+    kicker: 'Signature Look',
+    title: 'Anggun',
+    accent: 'di bawah mentari.',
     description:
-      'Dress dan atasan dengan potongan santai yang bikin tampilan tetap segar dari pagi sampai sore.',
+      'Siluet ringan yang mengikuti gerak tubuh, dari pagi yang hangat sampai senja keemasan.',
+    align: 'right',
+    cta: 'about',
+    ctaLabel: 'Kenali Kami',
   },
   {
-    image: '/products/kemeja-aloha.jpg',
-    imageAlt: 'Kemeja linen biru bermotif tropis',
-    title: 'Santai & Rapi',
-    accent: 'dalam satu gaya.',
+    image: '/hero/slide-2.jpg',
+    imageAlt: 'Model memakai kacamata dengan latar dinding kuning',
+    kicker: 'Koleksi Terbaru',
+    title: 'Pesona Tropis',
+    accent: 'yang memikat jiwa.',
     description:
-      'Kemeja dan kaos dengan bahan adem, cocok untuk kerja santai maupun liburan akhir pekan.',
+      'Bahan selembut angin laut, potongan yang ringan dipakai, dan warna hangat seperti senja di pesisir.',
+    align: 'left',
+    cta: 'none',
   },
 ]
 

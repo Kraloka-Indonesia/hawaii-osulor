@@ -1,17 +1,25 @@
 import { useEffect, useState } from 'react'
-import { useRouterState } from '@tanstack/react-router'
-import { Menu, MessageCircle, Search, X } from 'lucide-react'
-import { NAV_LINKS, WHATSAPP_URL } from '../data/site'
+import { Link, useNavigate, useRouterState } from '@tanstack/react-router'
+import { Menu, Search, X } from 'lucide-react'
+import { NAV_LINKS } from '../data/site'
+import { useLandingPage } from '../lib/use-landing-page'
+import SafeImage from './SafeImage'
 
 export default function Header() {
-  const pathname = useRouterState({ select: (s) => s.location.pathname })
   const [menuOpen, setMenuOpen] = useState(false)
-  const [hasScrolled, setHasScrolled] = useState(false)
-  const scrolled = hasScrolled || pathname !== '/'
+  const [searchOpen, setSearchOpen] = useState(false)
+  const [query, setQuery] = useState('')
+  const [scrolled, setScrolled] = useState(false)
+  const navigate = useNavigate()
+  const { data } = useLandingPage()
+  const logoUrl = data?.tenant.logo_url || '/logo.webp'
+  const pathname = useRouterState({
+    select: (state) => state.location.pathname,
+  })
 
   useEffect(() => {
     function onScroll() {
-      setHasScrolled(window.scrollY > 48)
+      setScrolled(window.scrollY > 24)
     }
 
     onScroll()
@@ -19,96 +27,137 @@ export default function Header() {
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
 
-  function closeMenu() {
+  useEffect(() => {
     setMenuOpen(false)
+    setSearchOpen(false)
+  }, [pathname])
+
+  function handleSearchSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    const term = query.trim()
+    setSearchOpen(false)
+    navigate({
+      to: '/',
+      search: term ? { q: term } : {},
+      hash: 'products',
+    })
   }
+
+  const solid = scrolled || menuOpen
+
+  function isActive(href: string) {
+    if (href === '/') return pathname === '/'
+    return pathname === href || pathname.startsWith(`${href}/`)
+  }
+
+  const iconClass = solid
+    ? 'text-slate-700 hover:bg-blue-50 hover:text-blue-700'
+    : 'text-white hover:bg-white/15'
 
   return (
     <header
-      className={`fixed inset-x-0 top-0 z-50 transition-colors duration-300 ${
-        scrolled || menuOpen
-          ? 'border-b border-blue-100 bg-white/95 backdrop-blur-md'
-          : 'border-b border-transparent bg-transparent'
+      className={`fixed inset-x-0 top-0 z-50 transition-all duration-300 ${
+        solid ? 'bg-white/95 backdrop-blur-md' : 'bg-transparent'
       }`}
     >
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:h-20 lg:px-8">
-        <a
-          href="/#beranda"
-          className="flex shrink-0 items-center gap-3"
-          aria-label="Hawaii Osulor - Beranda"
-        >
-          <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-none bg-white sm:h-14 sm:w-14">
-            <img
-              src="/logo.webp"
+      <div className="mx-auto flex h-20 max-w-7xl items-center justify-between gap-6 px-4 sm:px-6 lg:h-24 lg:px-8">
+        <div className="flex min-w-0 items-center gap-5 lg:gap-8">
+          <Link
+            to="/"
+            className="flex shrink-0 items-center"
+            aria-label="Hawaii Osulor - Home"
+          >
+            <SafeImage
+              src={logoUrl}
+              fallback="/logo.webp"
               alt="Hawaii Osulor"
-              className="h-full w-full scale-110 object-contain"
+              className="h-14 w-auto object-contain sm:h-16 lg:h-[4.5rem]"
             />
-          </span>
-        </a>
+          </Link>
 
-        <nav
-          className="hidden items-center gap-7 lg:flex"
-          aria-label="Navigasi utama"
-        >
-          {NAV_LINKS.map((link, index) => {
-            const isActive = pathname === '/' && index === 0
-            let linkClass = 'text-white/80 hover:text-white'
-            if (scrolled || menuOpen) {
-              linkClass = 'text-slate-600 hover:text-blue-700'
-            }
-            if (isActive) {
-              linkClass =
-                scrolled || menuOpen ? 'text-blue-700' : 'text-sky-300'
-            }
+          <nav
+            className="hidden items-center gap-7 lg:flex xl:gap-10"
+            aria-label="Main navigation"
+          >
+            {NAV_LINKS.map((link) => {
+              const active = isActive(link.href)
+              const base = solid
+                ? active
+                  ? 'text-blue-700'
+                  : 'text-slate-700 hover:text-blue-700'
+                : active
+                  ? 'text-sky-300'
+                  : 'text-white/85 hover:text-white'
 
-            return (
-              <a
-                key={link.href}
-                href={link.href}
-                className={`font-sans text-[15px] font-medium tracking-normal normal-case transition-colors focus-visible:rounded-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-500 ${linkClass}`}
+              return (
+                <Link
+                  key={link.href}
+                  to={link.href}
+                  className={`font-elegant text-[21px] leading-none font-semibold tracking-[0.14em] uppercase transition-colors focus-visible:rounded-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-500 sm:text-[23px] ${base}`}
+                >
+                  {link.label}
+                </Link>
+              )
+            })}
+          </nav>
+        </div>
+
+        <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+          {searchOpen ? (
+            <form
+              onSubmit={handleSearchSubmit}
+              role="search"
+              className={`hidden items-center gap-1.5 rounded-full border px-4 py-2.5 sm:flex ${
+                solid ? 'border-blue-200' : 'border-white/40'
+              }`}
+            >
+              <input
+                type="search"
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                placeholder="Cari produk..."
+                aria-label="Kata kunci pencarian produk"
+                autoFocus
+                className={`w-36 border-0 bg-transparent font-sans text-sm outline-none lg:w-52 ${
+                  solid
+                    ? 'text-slate-800 placeholder:text-slate-400'
+                    : 'text-white placeholder:text-white/60'
+                }`}
+              />
+              <button
+                type="submit"
+                aria-label="Cari produk"
+                className={`inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full transition ${
+                  solid
+                    ? 'text-slate-500 hover:bg-blue-50 hover:text-blue-700'
+                    : 'text-white/80 hover:bg-white/15 hover:text-white'
+                }`}
               >
-                {link.label}
-              </a>
-            )
-          })}
-        </nav>
+                <Search className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </form>
+          ) : null}
 
-        <div className="flex items-center gap-2">
-          <a
-            href="/#produk"
-            aria-label="Cari produk"
-            className={`inline-flex h-10 w-10 items-center justify-center rounded-full transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 ${
-              scrolled || menuOpen
-                ? 'text-slate-700 hover:bg-blue-50 hover:text-blue-700'
-                : 'text-white hover:bg-white/15'
-            }`}
+          <button
+            type="button"
+            onClick={() => setSearchOpen((open) => !open)}
+            aria-label="Search products"
+            aria-expanded={searchOpen}
+            aria-controls="search-panel"
+            className={`inline-flex h-14 w-14 items-center justify-center rounded-full transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 ${iconClass}`}
           >
-            <Search className="h-4 w-4" aria-hidden="true" />
-          </a>
-
-          <a
-            href={WHATSAPP_URL}
-            target="_blank"
-            rel="noreferrer"
-            className={`hidden items-center gap-2 rounded-full px-5 py-2.5 font-sans text-sm font-semibold tracking-normal normal-case transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 sm:inline-flex ${
-              scrolled || menuOpen
-                ? 'bg-blue-700 text-white hover:bg-blue-800'
-                : 'border border-white/70 text-white hover:bg-white hover:text-blue-950'
-            }`}
-          >
-            <MessageCircle className="h-4 w-4" aria-hidden="true" />
-            Chat WhatsApp
-          </a>
+            {searchOpen ? (
+              <X className="h-5 w-5" aria-hidden="true" />
+            ) : (
+              <Search className="h-5 w-5" aria-hidden="true" />
+            )}
+          </button>
 
           <button
             type="button"
             onClick={() => setMenuOpen((open) => !open)}
-            className={`inline-flex h-10 w-10 items-center justify-center rounded-full transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 lg:hidden ${
-              scrolled || menuOpen
-                ? 'text-slate-700 hover:bg-blue-50 hover:text-blue-700'
-                : 'text-white hover:bg-white/15'
-            }`}
-            aria-label={menuOpen ? 'Tutup menu navigasi' : 'Buka menu navigasi'}
+            className={`inline-flex h-11 w-11 items-center justify-center rounded-full transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 lg:hidden ${iconClass}`}
+            aria-label={menuOpen ? 'Close navigation' : 'Open navigation'}
             aria-expanded={menuOpen}
             aria-controls="mobile-menu"
           >
@@ -121,35 +170,58 @@ export default function Header() {
         </div>
       </div>
 
+      {searchOpen ? (
+        <div
+          id="search-panel"
+          className="border-t border-blue-100 bg-white px-4 py-4 shadow-sm sm:hidden"
+        >
+          <form
+            onSubmit={handleSearchSubmit}
+            className="mx-auto flex max-w-3xl items-center gap-3 rounded-full border border-blue-200 px-5 py-3 focus-within:border-blue-700"
+            role="search"
+          >
+            <Search
+              className="h-5 w-5 shrink-0 text-slate-400"
+              aria-hidden="true"
+            />
+            <input
+              type="search"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder="Cari produk, contoh: kemeja..."
+              aria-label="Kata kunci pencarian produk"
+              autoFocus
+              className="w-full border-0 bg-transparent font-sans text-base text-slate-800 outline-none placeholder:text-slate-400"
+            />
+            <button
+              type="submit"
+              aria-label="Cari produk"
+              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-blue-700 text-white transition hover:bg-blue-800"
+            >
+              <Search className="h-4 w-4" aria-hidden="true" />
+            </button>
+          </form>
+        </div>
+      ) : null}
+
       {menuOpen ? (
         <div
           id="mobile-menu"
-          className="border-t border-blue-100 bg-white px-4 py-4 lg:hidden"
+          className="border-t border-blue-100 bg-white px-4 py-5 lg:hidden"
         >
           <nav
             className="mx-auto flex max-w-7xl flex-col gap-1"
-            aria-label="Navigasi mobile"
+            aria-label="Mobile navigation"
           >
             {NAV_LINKS.map((link) => (
-              <a
+              <Link
                 key={link.href}
-                href={link.href}
-                onClick={closeMenu}
-                className="rounded-xl px-3 py-3 font-sans text-sm font-medium tracking-normal text-slate-700 normal-case transition hover:bg-blue-50 hover:text-blue-700"
+                to={link.href}
+                className="rounded-xl px-3 py-3.5 font-elegant text-[23px] leading-none font-semibold tracking-[0.14em] text-slate-700 uppercase transition hover:bg-blue-50 hover:text-blue-700"
               >
                 {link.label}
-              </a>
+              </Link>
             ))}
-            <a
-              href={WHATSAPP_URL}
-              target="_blank"
-              rel="noreferrer"
-              onClick={closeMenu}
-              className="mt-2 inline-flex items-center justify-center gap-2 rounded-full bg-blue-700 px-4 py-3 font-sans text-sm font-semibold tracking-normal text-white normal-case transition hover:bg-blue-800"
-            >
-              <MessageCircle className="h-4 w-4" aria-hidden="true" />
-              Chat WhatsApp
-            </a>
           </nav>
         </div>
       ) : null}
