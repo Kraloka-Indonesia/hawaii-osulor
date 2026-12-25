@@ -6,6 +6,8 @@ import type {
   Product,
   ProductListParams,
   ProductPayload,
+  UnitListParams,
+  UnitPayload,
 } from './types'
 
 function stripTrailingSlash(value: string) {
@@ -646,6 +648,43 @@ export const categoriesApi = {
 
 export const unitsApi = {
   list: () => listAllSimple<ApiUnit>('/units'),
+  async listPaginated(
+    params: UnitListParams = {},
+    cacheTtlMs = 15_000,
+  ): Promise<Paginated<ApiUnit>> {
+    const raw = await request('/units', {
+      cacheTtlMs,
+      query: {
+        search: params.search,
+        sort_by: params.sort_by,
+        sort_dir: params.sort_dir,
+        per_page: params.per_page,
+        page: params.page,
+      },
+    })
+    return normalizePagination<ApiUnit>(raw)
+  },
+  async show(id: string): Promise<ApiUnit> {
+    const raw: any = await request(`/units/${id}`)
+    return (raw?.data ?? raw) as ApiUnit
+  },
+  async create(payload: UnitPayload): Promise<ApiUnit> {
+    const raw: any = await request('/units', { method: 'POST', body: payload })
+    invalidateCache('/units')
+    return (raw?.data ?? raw) as ApiUnit
+  },
+  async update(id: string, payload: Partial<UnitPayload>): Promise<ApiUnit> {
+    const raw: any = await request(`/units/${id}`, {
+      method: 'PATCH',
+      body: payload,
+    })
+    invalidateCache('/units')
+    return (raw?.data ?? raw) as ApiUnit
+  },
+  async remove(id: string): Promise<void> {
+    await request(`/units/${id}`, { method: 'DELETE' })
+    invalidateCache('/units')
+  },
 }
 
 export const uploadsApi = {

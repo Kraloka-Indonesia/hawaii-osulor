@@ -109,3 +109,16 @@ export type ProductListParams = {
   per_page?: number
   page?: number
 }
+
+export type UnitPayload = {
+  name: string
+  acronym?: string | null
+}
+
+export type UnitListParams = {
+  search?: string
+  sort_by?: string
+  sort_dir?: 'asc' | 'desc'
+  per_page?: number
+  page?: number
+}
