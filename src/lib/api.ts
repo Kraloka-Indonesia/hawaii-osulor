@@ -1,6 +1,14 @@
 import type {
+  ApiAuditLog,
   ApiCategory,
+  AuditLogListParams,
+  ApiGallery,
   ApiUnit,
+  ApiUser,
+  CategoryListParams,
+  CategoryPayload,
+  GalleryListParams,
+  GalleryPayload,
   AuthUser,
   Paginated,
   Product,
@@ -8,6 +16,8 @@ import type {
   ProductPayload,
   UnitListParams,
   UnitPayload,
+  UserListParams,
+  UserPayload,
 } from './types'
 
 function stripTrailingSlash(value: string) {
@@ -591,6 +601,7 @@ export const productsApi = {
         category_id: params.category_id,
         unit_id: params.unit_id,
         discount_type: params.discount_type,
+        trashed: params.trashed || undefined,
         sort_by: params.sort_by,
         sort_dir: params.sort_dir,
         per_page: params.per_page,
@@ -627,6 +638,14 @@ export const productsApi = {
     await request(`/products/${id}`, { method: 'DELETE' })
     invalidateCache('/products')
   },
+  async restore(id: string): Promise<void> {
+    await request(`/products/${id}/restore`, { method: 'POST' })
+    invalidateCache('/products')
+  },
+  async forceRemove(id: string): Promise<void> {
+    await request(`/products/${id}/force`, { method: 'DELETE' })
+    invalidateCache('/products')
+  },
 }
 
 async function listAllSimple<T>(path: string): Promise<Array<T>> {
@@ -644,6 +663,161 @@ async function listAllSimple<T>(path: string): Promise<Array<T>> {
 
 export const categoriesApi = {
   list: () => listAllSimple<ApiCategory>('/categories'),
+  async listPaginated(
+    params: CategoryListParams = {},
+    cacheTtlMs = 15_000,
+  ): Promise<Paginated<ApiCategory>> {
+    const raw = await request('/categories', {
+      cacheTtlMs,
+      query: {
+        search: params.search,
+        sort_by: params.sort_by,
+        sort_dir: params.sort_dir,
+        per_page: params.per_page,
+        page: params.page,
+      },
+    })
+    return normalizePagination<ApiCategory>(raw)
+  },
+  async show(id: string): Promise<ApiCategory> {
+    const raw: any = await request(`/categories/${id}`)
+    return (raw?.data ?? raw) as ApiCategory
+  },
+  async create(payload: CategoryPayload): Promise<ApiCategory> {
+    const raw: any = await request('/categories', { method: 'POST', body: payload })
+    invalidateCache('/categories')
+    return (raw?.data ?? raw) as ApiCategory
+  },
+  async update(id: string, payload: Partial<CategoryPayload>): Promise<ApiCategory> {
+    const raw: any = await request(`/categories/${id}`, {
+      method: 'PATCH',
+      body: payload,
+    })
+    invalidateCache('/categories')
+    return (raw?.data ?? raw) as ApiCategory
+  },
+  async remove(id: string): Promise<void> {
+    await request(`/categories/${id}`, { method: 'DELETE' })
+    invalidateCache('/categories')
+  },
+}
+
+export const galleriesApi = {
+  list: () => listAllSimple<ApiGallery>('/galleries'),
+  async listPaginated(
+    params: GalleryListParams = {},
+    cacheTtlMs = 15_000,
+  ): Promise<Paginated<ApiGallery>> {
+    const raw = await request('/galleries', {
+      cacheTtlMs,
+      query: {
+        search: params.search,
+        sort_by: params.sort_by,
+        sort_dir: params.sort_dir,
+        per_page: params.per_page,
+        page: params.page,
+      },
+    })
+    return normalizePagination<ApiGallery>(raw)
+  },
+  async show(id: string): Promise<ApiGallery> {
+    const raw: any = await request(`/galleries/${id}`)
+    return (raw?.data ?? raw) as ApiGallery
+  },
+  async create(payload: GalleryPayload): Promise<ApiGallery> {
+    const raw: any = await request('/galleries', { method: 'POST', body: payload })
+    invalidateCache('/galleries')
+    return (raw?.data ?? raw) as ApiGallery
+  },
+  async update(id: string, payload: Partial<GalleryPayload>): Promise<ApiGallery> {
+    const raw: any = await request(`/galleries/${id}`, {
+      method: 'PATCH',
+      body: payload,
+    })
+    invalidateCache('/galleries')
+    return (raw?.data ?? raw) as ApiGallery
+  },
+  async remove(id: string): Promise<void> {
+    await request(`/galleries/${id}`, { method: 'DELETE' })
+    invalidateCache('/galleries')
+  },
+}
+
+export const usersApi = {
+  async listPaginated(
+    params: UserListParams = {},
+    cacheTtlMs = 15_000,
+  ): Promise<Paginated<ApiUser>> {
+    const raw = await request('/users', {
+      cacheTtlMs,
+      query: {
+        search: params.search,
+        role: params.role || undefined,
+        tenant_id: params.tenant_id || undefined,
+        sort_by: params.sort_by,
+        sort_dir: params.sort_dir,
+        per_page: params.per_page,
+        page: params.page,
+      },
+    })
+    return normalizePagination<ApiUser>(raw)
+  },
+  async show(id: string): Promise<ApiUser> {
+    const raw: any = await request(`/users/${id}`)
+    return (raw?.data ?? raw) as ApiUser
+  },
+  async create(payload: UserPayload): Promise<ApiUser> {
+    const raw: any = await request('/users', { method: 'POST', body: payload })
+    invalidateCache('/users')
+    return (raw?.data ?? raw) as ApiUser
+  },
+  async update(id: string, payload: Partial<UserPayload>): Promise<ApiUser> {
+    const raw: any = await request(`/users/${id}`, {
+      method: 'PATCH',
+      body: payload,
+    })
+    invalidateCache('/users')
+    return (raw?.data ?? raw) as ApiUser
+  },
+  async remove(id: string): Promise<void> {
+    await request(`/users/${id}`, { method: 'DELETE' })
+    invalidateCache('/users')
+  },
+}
+
+export const dashboardApi = {
+  async get(): Promise<any> {
+    const raw: any = await request('/dashboard')
+    return raw?.data ?? raw
+  },
+}
+
+export const auditLogsApi = {
+  async listPaginated(
+    params: AuditLogListParams = {},
+    cacheTtlMs = 15_000,
+  ): Promise<Paginated<ApiAuditLog>> {
+    const raw = await request('/audit-logs', {
+      cacheTtlMs,
+      query: {
+        search: params.search,
+        event: params.event || undefined,
+        model_type: params.model_type || undefined,
+        user_id: params.user_id || undefined,
+        auditable_id: params.auditable_id || undefined,
+        tenant_id: params.tenant_id || undefined,
+        sort_by: params.sort_by,
+        sort_dir: params.sort_dir,
+        per_page: params.per_page,
+        page: params.page,
+      },
+    })
+    return normalizePagination<ApiAuditLog>(raw)
+  },
+  async show(id: string): Promise<ApiAuditLog> {
+    const raw: any = await request(`/audit-logs/${id}`)
+    return (raw?.data ?? raw) as ApiAuditLog
+  },
 }
 
 export const unitsApi = {
