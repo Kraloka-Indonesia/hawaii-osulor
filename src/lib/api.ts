@@ -887,4 +887,11 @@ export const uploadsApi = {
     }
     return url
   },
+  async deleteImage(url: string): Promise<void> {
+    if (!url) return
+    await request('/uploads', {
+      method: 'DELETE',
+      query: { url },
+    })
+  },
 }

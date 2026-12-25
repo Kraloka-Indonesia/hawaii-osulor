@@ -4,6 +4,7 @@ import { Link } from '@tanstack/react-router'
 import { ArrowLeft, ImagePlus, Save, Upload } from 'lucide-react'
 import { ApiError, getStoredUser, uploadsApi } from '../../lib/api'
 import type { GalleryPayload } from '../../lib/types'
+import { useDraftUploads, validateImageFile } from '../../lib/uploads'
 import {
   Alert,
   Card,
@@ -22,13 +23,6 @@ type GalleryFormProps = {
   onCancel?: () => void
 }
 
-function validateImage(file: File): string | null {
-  const allowed = ['image/jpeg', 'image/png', 'image/webp']
-  if (!allowed.includes(file.type)) return 'Format gambar harus JPG, PNG, atau WebP.'
-  if (file.size > 5 * 1024 * 1024) return 'Ukuran gambar maksimal 5MB.'
-  return null
-}
-
 export default function GalleryForm({
   initial,
   mode,
@@ -45,13 +39,14 @@ export default function GalleryForm({
   const [formError, setFormError] = useState<string | null>(null)
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
   const fileInputRef = useRef<HTMLInputElement>(null)
+  const { trackUpload, discardUpload, runWithCommit } = useDraftUploads()
 
   const isEdit = mode === 'edit'
 
   async function handleFileChange(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0]
     if (!file) return
-    const validation = validateImage(file)
+    const validation = validateImageFile(file)
     if (validation) {
       setUploadError(validation)
       if (fileInputRef.current) fileInputRef.current.value = ''
@@ -62,7 +57,10 @@ export default function GalleryForm({
     try {
       const tenantId = getStoredUser()?.tenant_id ?? null
       const url = await uploadsApi.uploadImage(file, tenantId)
+      if (!trackUpload(url)) return
+      const previous = image
       setImage(url)
+      discardUpload(previous, [url])
     } catch (err) {
       setUploadError(err instanceof ApiError ? err.message : 'Gagal mengunggah gambar.')
     } finally {
@@ -84,11 +82,14 @@ export default function GalleryForm({
 
     setSubmitting(true)
     try {
-      await onSubmit({
-        image: image.trim(),
-        title: title.trim() ? title.trim() : null,
-        caption: caption.trim() ? caption.trim() : null,
-      })
+      const finalImage = image.trim()
+      await runWithCommit([finalImage], () =>
+        onSubmit({
+          image: finalImage,
+          title: title.trim() ? title.trim() : null,
+          caption: caption.trim() ? caption.trim() : null,
+        }),
+      )
     } catch (err) {
       if (err instanceof ApiError) {
         setFormError(err.message)
@@ -163,7 +164,10 @@ export default function GalleryForm({
             {image ? (
               <button
                 type="button"
-                onClick={() => setImage('')}
+                onClick={() => {
+                  discardUpload(image)
+                  setImage('')
+                }}
                 className={`${dangerButtonClass} w-full sm:w-auto`}
               >
                 Hapus Gambar

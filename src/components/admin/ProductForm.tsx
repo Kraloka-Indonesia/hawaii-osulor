@@ -16,6 +16,7 @@ import type {
   ProductPayload,
 } from '../../lib/types'
 import { numberOrNull, slugify, textOrNull } from '../../lib/format'
+import { useDraftUploads, validateImageFile } from '../../lib/uploads'
 import {
   Alert,
   Card,
@@ -91,17 +92,6 @@ function getInitialPriceMode(product?: Product): PriceMode {
     return 'range'
   }
   return 'single'
-}
-
-function validateImage(file: File) {
-  const allowed = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp']
-  if (!allowed.includes(file.type)) {
-    return 'Format gambar harus JPG, PNG, atau WebP.'
-  }
-  if (file.size > 5 * 1024 * 1024) {
-    return 'Ukuran gambar maksimal 5MB.'
-  }
-  return null
 }
 
 export default function ProductForm({
@@ -180,6 +170,7 @@ export default function ProductForm({
 
   const thumbnailInputRef = useRef<HTMLInputElement>(null)
   const galleryInputRef = useRef<HTMLInputElement>(null)
+  const { trackUpload, discardUpload, runWithCommit } = useDraftUploads()
 
   useEffect(() => {
     let cancelled = false
@@ -227,9 +218,10 @@ export default function ProductForm({
   }
 
   function removeImage(index: number) {
-    setImages((current) =>
-      current.filter((_, itemIndex) => itemIndex !== index),
-    )
+    const removed = images[index]
+    const next = images.filter((_, itemIndex) => itemIndex !== index)
+    setImages(next)
+    if (removed) discardUpload(removed, [thumbnailUrl, ...next])
   }
 
   function addAttributeRow() {
@@ -257,9 +249,11 @@ export default function ProductForm({
     if (files.length === 0) return
 
     for (const file of files) {
-      const validation = validateImage(file)
+      const validation = validateImageFile(file)
       if (validation) {
         setUploadError(validation)
+        if (thumbnailInputRef.current) thumbnailInputRef.current.value = ''
+        if (galleryInputRef.current) galleryInputRef.current.value = ''
         return
       }
     }
@@ -269,19 +263,23 @@ export default function ProductForm({
     if (isThumbnail) setUploadingThumbnail(true)
     else setUploadingImages(true)
 
+    const uploadedUrls: Array<string> = []
     try {
-      const uploadedUrls: Array<string> = []
       for (const file of files) {
         const url = await uploadsApi.uploadImage(file, tenantId)
+        if (!trackUpload(url)) return
         uploadedUrls.push(url)
       }
       if (isThumbnail) {
+        const previous = thumbnailUrl
         setThumbnailUrl(uploadedUrls[0])
+        discardUpload(previous, [uploadedUrls[0], ...images])
       } else {
         setImages((current) => [...current, ...uploadedUrls])
         setThumbnailUrl((current) => current || uploadedUrls[0])
       }
     } catch (err) {
+      uploadedUrls.forEach((url) => discardUpload(url, [thumbnailUrl, ...images]))
       setUploadError(
         err instanceof ApiError ? err.message : 'Gagal mengunggah gambar.',
       )
@@ -409,7 +407,11 @@ export default function ProductForm({
 
     setSubmitting(true)
     try {
-      await onSubmit(buildPayload())
+      const payload = buildPayload()
+      await runWithCommit(
+        [payload.thumbnail_url ?? '', ...(payload.images ?? [])],
+        () => onSubmit(payload),
+      )
     } catch (err) {
       if (err instanceof ApiError) {
         setFormError(err.message)
@@ -456,7 +458,7 @@ export default function ProductForm({
           </Link>
           <button
             type="submit"
-            disabled={submitting}
+            disabled={submitting || uploadingThumbnail || uploadingImages}
             className={primaryButtonClass}
           >
             <Save className="h-4 w-4" aria-hidden="true" />
@@ -1086,7 +1088,7 @@ export default function ProductForm({
         </Link>
         <button
           type="submit"
-          disabled={submitting}
+          disabled={submitting || uploadingThumbnail || uploadingImages}
           className={primaryButtonClass}
         >
           <Save className="h-4 w-4" aria-hidden="true" />

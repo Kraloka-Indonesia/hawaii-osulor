@@ -4,6 +4,7 @@ import { Link } from '@tanstack/react-router'
 import { ArrowLeft, ImagePlus, Save, Upload } from 'lucide-react'
 import { ApiError, getStoredUser, uploadsApi } from '../../lib/api'
 import { slugify } from '../../lib/format'
+import { useDraftUploads, validateImageFile } from '../../lib/uploads'
 import type { CategoryPayload } from '../../lib/types'
 import {
   Alert,
@@ -21,13 +22,6 @@ type CategoryFormProps = {
   submitLabel: string
   onSubmit: (payload: CategoryPayload) => Promise<void>
   onCancel?: () => void
-}
-
-function validateImage(file: File): string | null {
-  const allowed = ['image/jpeg', 'image/png', 'image/webp']
-  if (!allowed.includes(file.type)) return 'Format gambar harus JPG, PNG, atau WebP.'
-  if (file.size > 5 * 1024 * 1024) return 'Ukuran gambar maksimal 5MB.'
-  return null
 }
 
 export default function CategoryForm({
@@ -48,6 +42,7 @@ export default function CategoryForm({
   const [formError, setFormError] = useState<string | null>(null)
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
   const fileInputRef = useRef<HTMLInputElement>(null)
+  const { trackUpload, discardUpload, runWithCommit } = useDraftUploads()
 
   const isEdit = mode === 'edit'
 
@@ -61,7 +56,7 @@ export default function CategoryForm({
   async function handleFileChange(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0]
     if (!file) return
-    const validation = validateImage(file)
+    const validation = validateImageFile(file)
     if (validation) {
       setUploadError(validation)
       if (fileInputRef.current) fileInputRef.current.value = ''
@@ -72,7 +67,10 @@ export default function CategoryForm({
     try {
       const tenantId = getStoredUser()?.tenant_id ?? null
       const url = await uploadsApi.uploadImage(file, tenantId)
+      if (!trackUpload(url)) return
+      const previous = imageUrl
       setImageUrl(url)
+      discardUpload(previous, [url])
     } catch (err) {
       setUploadError(err instanceof ApiError ? err.message : 'Gagal mengunggah gambar.')
     } finally {
@@ -94,12 +92,15 @@ export default function CategoryForm({
 
     setSubmitting(true)
     try {
-      await onSubmit({
-        name: name.trim(),
-        slug: slug.trim() ? slug.trim() : null,
-        image_url: imageUrl.trim() ? imageUrl.trim() : null,
-        description: description.trim() ? description.trim() : null,
-      })
+      const finalImageUrl = imageUrl.trim() ? imageUrl.trim() : null
+      await runWithCommit(finalImageUrl ? [finalImageUrl] : [], () =>
+        onSubmit({
+          name: name.trim(),
+          slug: slug.trim() ? slug.trim() : null,
+          image_url: finalImageUrl,
+          description: description.trim() ? description.trim() : null,
+        }),
+      )
     } catch (err) {
       if (err instanceof ApiError) {
         setFormError(err.message)
@@ -180,7 +181,10 @@ export default function CategoryForm({
             {imageUrl ? (
               <button
                 type="button"
-                onClick={() => setImageUrl('')}
+                onClick={() => {
+                  discardUpload(imageUrl)
+                  setImageUrl('')
+                }}
                 className={`${dangerButtonClass} w-full sm:w-auto`}
               >
                 Hapus Gambar
