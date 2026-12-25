@@ -1,4 +1,9 @@
-import { HeadContent, Scripts, createRootRoute } from '@tanstack/react-router'
+import {
+  HeadContent,
+  Scripts,
+  createRootRoute,
+  useRouterState,
+} from '@tanstack/react-router'
 import Footer from '../components/Footer'
 import Header from '../components/Header'
 
@@ -39,15 +44,26 @@ export const Route = createRootRoute({
 })
 
 function RootDocument({ children }: { children: React.ReactNode }) {
+  const pathname = useRouterState({
+    select: (state) => state.location.pathname,
+  })
+  const isAdmin = pathname === '/admin' || pathname.startsWith('/admin/')
+
   return (
     <html lang="id">
       <head>
         <HeadContent />
       </head>
       <body className="font-sans antialiased">
-        <Header />
-        {children}
-        <Footer />
+        {isAdmin ? (
+          children
+        ) : (
+          <>
+            <Header />
+            {children}
+            <Footer />
+          </>
+        )}
         <Scripts />
       </body>
     </html>
