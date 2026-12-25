@@ -14,7 +14,7 @@ import {
   Trash2,
   X,
 } from 'lucide-react'
-import { ApiError, usersApi } from '../../../lib/api'
+import { ApiError, getStoredUser, usersApi } from '../../../lib/api'
 import type { ApiUser, PaginationMeta } from '../../../lib/types'
 import { formatDateTime } from '../../../lib/format'
 import {
@@ -49,6 +49,9 @@ function UserActionMenu({
   user: ApiUser
   onDelete: (user: ApiUser) => void
 }) {
+  const actor = getStoredUser()
+  const canEdit = actor?.role === 'super_admin' || (actor?.role === 'owner' && user.role === 'staff')
+  const canDelete = canEdit && actor.id !== user.id
   const [open, setOpen] = useState(false)
   const [position, setPosition] = useState<{ top: number; left: number } | null>(null)
   const buttonRef = useRef<HTMLButtonElement>(null)
@@ -93,6 +96,8 @@ function UserActionMenu({
     setOpen(true)
   }
 
+  if (!canEdit) return null
+
   return (
     <>
       <button
@@ -124,19 +129,12 @@ function UserActionMenu({
                 <Pencil className="h-4 w-4 text-blue-600" aria-hidden="true" />
                 Edit User
               </Link>
-              <div className="my-1 border-t border-slate-100" />
-              <button
-                type="button"
-                role="menuitem"
-                onClick={() => {
-                  setOpen(false)
-                  onDelete(user)
-                }}
-                className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-left font-sans text-sm font-medium text-red-600 transition hover:bg-red-50"
-              >
-                <Trash2 className="h-4 w-4" aria-hidden="true" />
-                Hapus User
-              </button>
+              {canDelete ? (
+                <>
+                  <div className="my-1 border-t border-slate-100" />
+                  <button type="button" role="menuitem" onClick={() => { setOpen(false); onDelete(user) }} className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-left font-sans text-sm font-medium text-red-600 transition hover:bg-red-50"><Trash2 className="h-4 w-4" aria-hidden="true" /> Hapus User</button>
+                </>
+              ) : null}
             </div>,
             document.body,
           )
@@ -164,6 +162,7 @@ function AdminUsersPage() {
     total: 0,
   })
   const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
   const [deleteTarget, setDeleteTarget] = useState<ApiUser | null>(null)
   const [deleting, setDeleting] = useState(false)
   const [deleteError, setDeleteError] = useState<string | null>(null)
@@ -179,6 +178,7 @@ function AdminUsersPage() {
   useEffect(() => {
     let cancelled = false
     setLoading(true)
+    setError(null)
     usersApi
       .listPaginated({
         search: search || undefined,
@@ -193,9 +193,7 @@ function AdminUsersPage() {
         setUsers(result.data)
         setMeta(result.meta)
       })
-      .catch(() => {
-        if (cancelled) return
-      })
+      .catch((err) => { if (!cancelled) setError(err instanceof ApiError ? err.message : 'Gagal memuat daftar user.') })
       .finally(() => {
         forceFreshRef.current = false
         if (!cancelled) setLoading(false)
@@ -294,7 +292,7 @@ function AdminUsersPage() {
               <option value="">Semua role</option>
               <option value="staff">Staff</option>
               <option value="owner">Owner</option>
-              <option value="super_admin">Super Admin</option>
+              {getStoredUser()?.role === 'super_admin' ? <option value="super_admin">Super Admin</option> : null}
             </select>
           </div>
         </div>
@@ -315,6 +313,8 @@ function AdminUsersPage() {
           <option value={100}>100</option>
         </select>
       </div>
+
+      {error ? <Alert type="error" message={error} /> : null}
 
       <Card noPadding className="overflow-hidden">
         <div className="p-4 xl:hidden">

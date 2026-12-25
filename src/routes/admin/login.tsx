@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { Eye, EyeOff, Lock, LogIn, User } from 'lucide-react'
-import { ApiError, authApi, isAuthenticated } from '../../lib/api'
+import { ApiError, authApi, getStoredUser, isAuthenticated } from '../../lib/api'
 import {
   Alert,
   Field,
@@ -11,6 +11,7 @@ import {
 } from '../../components/admin/ui'
 
 export const Route = createFileRoute('/admin/login')({
+  head: () => ({ meta: [{ name: 'robots', content: 'noindex, nofollow' }, { title: 'Masuk Admin | Hawaii Osulor' }] }),
   component: AdminLogin,
 })
 
@@ -24,7 +25,7 @@ function AdminLogin() {
 
   useEffect(() => {
     if (isAuthenticated()) {
-      navigate({ to: '/admin', replace: true })
+      navigate({ to: getStoredUser()?.role === 'owner' ? '/admin' : '/admin/products', replace: true })
     }
   }, [navigate])
 
@@ -39,8 +40,8 @@ function AdminLogin() {
 
     setSubmitting(true)
     try {
-      await authApi.login(identifier.trim(), password)
-      navigate({ to: '/admin', replace: true })
+      const { user } = await authApi.login(identifier.trim(), password)
+      navigate({ to: user?.role === 'owner' ? '/admin' : '/admin/products', replace: true })
     } catch (err) {
       if (err instanceof ApiError) {
         setError(err.message)

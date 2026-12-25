@@ -9,7 +9,7 @@ import {
   Tag,
   Users,
 } from 'lucide-react'
-import { ApiError, dashboardApi } from '../../lib/api'
+import { ApiError, dashboardApi, getStoredUser } from '../../lib/api'
 import type { Product } from '../../lib/types'
 import { formatDateTime, formatProductPrice } from '../../lib/format'
 import {
@@ -38,6 +38,7 @@ function AdminDashboard() {
   const [data, setData] = useState<DashboardData | null>(null)
 
   useEffect(() => {
+    if (getStoredUser()?.role !== 'owner') { setLoading(false); return }
     let cancelled = false
     dashboardApi
       .get()

@@ -1,3 +1,6 @@
+export const SITE_URL = ((import.meta.env as Record<string, unknown>).VITE_SITE_URL as string | undefined)?.trim().replace(/\/+$/, '') || ''
+export const absoluteUrl = (path: string) => (SITE_URL ? `${SITE_URL}${path.startsWith('/') ? path : `/${path}`}` : null)
+
 export const SITE = {
   name: 'Hawaii Osulor',
   tagline: 'Gaya tropis modern untuk hari-harimu.',

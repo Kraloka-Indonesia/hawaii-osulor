@@ -22,7 +22,6 @@ import {
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import {
-  ApiError,
   SESSION_EXPIRED_EVENT,
   authApi,
   clearSession,
@@ -34,6 +33,7 @@ import type { AuthUser } from '../lib/types'
 import { primaryButtonClass } from '../components/admin/ui'
 
 export const Route = createFileRoute('/admin')({
+  head: () => ({ meta: [{ name: 'robots', content: 'noindex, nofollow' }, { title: 'Admin Panel | Hawaii Osulor' }] }),
   component: AdminLayout,
 })
 
@@ -99,7 +99,7 @@ function AdminLayout() {
     select: (state) => state.location.pathname,
   })
   const navigate = useNavigate()
-  const isLoginPage = pathname === '/admin/login'
+  const isLoginPage = pathname === '/admin/login' || pathname === '/admin/login/'
 
   const [mounted, setMounted] = useState(false)
   const [user, setUser] = useState<AuthUser | null>(null)
@@ -107,6 +107,8 @@ function AdminLayout() {
   const [loggingOut, setLoggingOut] = useState(false)
   const [userMenuOpen, setUserMenuOpen] = useState(false)
   const [profileOpen, setProfileOpen] = useState(false)
+
+  const isForbiddenRoute = Boolean(user && (((pathname === '/admin' || pathname === '/admin/') && user.role !== 'owner') || (user.role === 'staff' && (pathname.startsWith('/admin/users') || pathname.startsWith('/admin/audit-logs')))))
 
   useEffect(() => {
     setMounted(true)
@@ -119,25 +121,18 @@ function AdminLayout() {
       navigate({ to: '/admin/login', replace: true })
       return
     }
-    if (isLoginPage && isAuthenticated()) {
-      navigate({ to: '/admin', replace: true })
-      return
-    }
+    if (isLoginPage && isAuthenticated()) { navigate({ to: getStoredUser()?.role === 'owner' ? '/admin' : '/admin/products', replace: true }); return }
+    if (!isLoginPage && isAuthenticated() && isForbiddenRoute) { navigate({ to: '/admin/products', replace: true }); return }
     if (!isLoginPage && isAuthenticated() && !getStoredUser()) {
       authApi
         .me()
         .then((me) => {
           if (me) setUser(me)
+          else { clearSession(false); navigate({ to: '/admin/login', replace: true }) }
         })
-        .catch((error: unknown) => {
-          if (error instanceof ApiError && error.status === 403) {
-            clearSession(false)
-            setUser(null)
-            navigate({ to: '/admin/login', replace: true })
-          }
-        })
+        .catch(() => { clearSession(false); setUser(null); navigate({ to: '/admin/login', replace: true }) })
     }
-  }, [mounted, isLoginPage, navigate])
+  }, [mounted, isLoginPage, isForbiddenRoute, navigate])
 
   useEffect(() => {
     function handleSessionExpired() {
@@ -202,8 +197,7 @@ function AdminLayout() {
     setLoggingOut(true)
     setUserMenuOpen(false)
     setProfileOpen(false)
-    await authApi.logout()
-    navigate({ to: '/admin/login', replace: true })
+    try { await authApi.logout() } finally { setUser(null); setLoggingOut(false); navigate({ to: '/admin/login', replace: true }) }
   }
 
   function isActive(to: string, exact?: boolean) {
@@ -261,7 +255,8 @@ function AdminLayout() {
 
       <nav className="mt-2 flex-1 space-y-1 px-3" aria-label="Navigasi admin">
         {NAV_ITEMS.filter((item) => {
-          if (item.to === '/admin/users' && user?.role === 'staff') return false
+          if (item.to === '/admin') return user?.role === 'owner'
+          if (item.to === '/admin/users' || item.to === '/admin/audit-logs') return user?.role === 'owner' || user?.role === 'super_admin'
           return true
         }).map((item) => {
           const Icon = item.icon
@@ -370,7 +365,7 @@ function AdminLayout() {
             >
               <Menu className="h-5 w-5" aria-hidden="true" />
             </button>
-            <Link to="/admin" className="flex min-w-0 items-center gap-2.5">
+            <Link to={user?.role === 'owner' ? '/admin' : '/admin/products'} className="flex min-w-0 items-center gap-2.5">
               <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-slate-200 bg-white">
                 <img
                   src="/logo.webp"
@@ -412,7 +407,7 @@ function AdminLayout() {
         </header>
 
         <main className="mx-auto w-full max-w-[1800px] px-4 py-8 sm:px-6 lg:px-8 lg:py-10">
-          <Outlet />
+          {user && !isForbiddenRoute ? <Outlet /> : <div className="flex min-h-[40vh] items-center justify-center"><span className="h-8 w-8 animate-spin rounded-full border-4 border-blue-200 border-t-blue-700" aria-hidden="true" /></div>}
         </main>
       </div>
 

@@ -41,6 +41,7 @@ export default function UnitForm({
     setFormError(null)
     const errors: Record<string, string> = {}
     if (!name.trim()) errors.name = 'Nama unit wajib diisi.'
+    if (!acronym.trim()) errors.acronym = 'Acronym unit wajib diisi.'
     setFieldErrors(errors)
     if (Object.keys(errors).length > 0) {
       setFormError('Periksa kembali data yang wajib diisi.')
@@ -112,7 +113,7 @@ export default function UnitForm({
             />
           </Field>
           <Field
-            label="Acronym (Opsional)"
+            label="Acronym *"
             error={fieldErrors.acronym}
             hint="Singkatan yang tampil di katalog, misalnya pcs, lsn."
           >

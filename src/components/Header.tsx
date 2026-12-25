@@ -1,14 +1,17 @@
 import { useEffect, useState } from 'react'
+import { useRouterState } from '@tanstack/react-router'
 import { Menu, MessageCircle, Search, X } from 'lucide-react'
 import { NAV_LINKS, WHATSAPP_URL } from '../data/site'
 
 export default function Header() {
+  const pathname = useRouterState({ select: (s) => s.location.pathname })
   const [menuOpen, setMenuOpen] = useState(false)
-  const [scrolled, setScrolled] = useState(false)
+  const [hasScrolled, setHasScrolled] = useState(false)
+  const scrolled = hasScrolled || pathname !== '/'
 
   useEffect(() => {
     function onScroll() {
-      setScrolled(window.scrollY > 48)
+      setHasScrolled(window.scrollY > 48)
     }
 
     onScroll()
@@ -48,7 +51,7 @@ export default function Header() {
           aria-label="Navigasi utama"
         >
           {NAV_LINKS.map((link, index) => {
-            const isActive = index === 0
+            const isActive = pathname === '/' && index === 0
             let linkClass = 'text-white/80 hover:text-white'
             if (scrolled || menuOpen) {
               linkClass = 'text-slate-600 hover:text-blue-700'

@@ -162,6 +162,7 @@ function AdminCategoriesPage() {
     total: 0,
   })
   const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
   const [deleteTarget, setDeleteTarget] = useState<ApiCategory | null>(null)
   const [deleting, setDeleting] = useState(false)
   const [deleteError, setDeleteError] = useState<string | null>(null)
@@ -177,6 +178,7 @@ function AdminCategoriesPage() {
   useEffect(() => {
     let cancelled = false
     setLoading(true)
+    setError(null)
     categoriesApi
       .listPaginated({
         search: search || undefined,
@@ -190,9 +192,7 @@ function AdminCategoriesPage() {
         setCategories(result.data)
         setMeta(result.meta)
       })
-      .catch(() => {
-        if (cancelled) return
-      })
+      .catch((err) => { if (!cancelled) setError(err instanceof ApiError ? err.message : 'Gagal memuat daftar kategori.') })
       .finally(() => {
         forceFreshRef.current = false
         if (!cancelled) setLoading(false)
@@ -298,6 +298,7 @@ function AdminCategoriesPage() {
         </select>
       </div>
 
+      {error ? <Alert type="error" message={error} /> : null}
       <Card noPadding className="overflow-hidden">
         <div className="p-4 xl:hidden">
           {loading && categories.length === 0 ? (

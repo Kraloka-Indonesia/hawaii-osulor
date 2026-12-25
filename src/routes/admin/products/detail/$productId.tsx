@@ -26,6 +26,8 @@ export const Route = createFileRoute('/admin/products/detail/$productId')({
   component: ProductDetailPage,
 })
 
+const isSafeHttpUrl = (url: string | null | undefined): url is string => { try { return Boolean(url && /^https?:$/.test(new URL(url).protocol)) } catch { return false } }
+
 function formatAttributeValue(value: unknown): string {
   if (Array.isArray(value)) {
     return value.map((item) => String(item)).join(', ')
@@ -177,7 +179,7 @@ function ProductDetailPage() {
           </div>
           {images.length > 0 ? (
             <div className="grid grid-cols-3 gap-2 border-t border-slate-200 p-3">
-              {images.map((image, index) => (
+              {images.filter(isSafeHttpUrl).map((image, index) => (
                 <a
                   key={`${image}-${index}`}
                   href={image}
@@ -255,7 +257,7 @@ function ProductDetailPage() {
                 {formatDateTime(product.updated_at)}
               </DetailItem>
               <DetailItem label="Link Eksternal">
-                {product.link ? (
+                {isSafeHttpUrl(product.link) ? (
                   <a
                     href={product.link}
                     target="_blank"

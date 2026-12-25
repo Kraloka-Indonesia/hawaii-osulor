@@ -26,7 +26,7 @@ type CategoryFormProps = {
 function validateImage(file: File): string | null {
   const allowed = ['image/jpeg', 'image/png', 'image/webp']
   if (!allowed.includes(file.type)) return 'Format gambar harus JPG, PNG, atau WebP.'
-  if (file.size > 2 * 1024 * 1024) return 'Ukuran gambar maksimal 2MB.'
+  if (file.size > 5 * 1024 * 1024) return 'Ukuran gambar maksimal 5MB.'
   return null
 }
 
@@ -187,7 +187,7 @@ export default function CategoryForm({
               </button>
             ) : null}
             <p className="text-xs text-slate-500">
-              Format JPG, PNG, WebP. Maks 2MB.
+              Format JPG, PNG, WebP. Maks 5MB.
             </p>
             {uploadError ? <Alert type="error" message={uploadError} /> : null}
           </div>

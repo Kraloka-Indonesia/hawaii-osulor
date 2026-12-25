@@ -313,6 +313,7 @@ export default function ProductForm({
   function validate(): Record<string, string> {
     const errors: Record<string, string> = {}
     if (!name.trim()) errors.name = 'Nama produk wajib diisi.'
+    if (!unitId.trim()) errors.unit_id = 'Satuan produk wajib dipilih.'
 
     const min = numberOrNull(minPrice)
     const max = numberOrNull(maxPrice)
@@ -341,10 +342,12 @@ export default function ProductForm({
 
     if (minimalOrder.trim() !== '') {
       const parsedMinOrder = Number(minimalOrder)
-      if (Number.isNaN(parsedMinOrder) || parsedMinOrder < 0) {
-        errors.minimal_order = 'Minimal order harus angka 0 atau lebih.'
+      if (Number.isNaN(parsedMinOrder) || parsedMinOrder < 1) {
+        errors.minimal_order = 'Minimal order harus angka 1 atau lebih.'
       }
     }
+
+    if (link.trim() !== '') { try { if (!/^https?:$/.test(new URL(link.trim()).protocol)) errors.link = 'Link harus menggunakan http:// atau https://.' } catch { errors.link = 'Format URL link tidak valid.' } }
 
     if (discountType !== 'none') {
       const parsedDiscount = discount.trim() === '' ? null : Number(discount)
@@ -665,7 +668,7 @@ export default function ProductForm({
                 <input
                   type="number"
                   inputMode="numeric"
-                  min={0}
+                  min={1}
                   value={minimalOrder}
                   onChange={(event) => setMinimalOrder(event.target.value)}
                   placeholder="1"
@@ -876,7 +879,7 @@ export default function ProductForm({
                 </select>
               </Field>
 
-              <Field label="Satuan (Opsional)" error={fieldErrors.unit_id}>
+              <Field label="Satuan *" error={fieldErrors.unit_id}>
                 <select
                   value={unitId}
                   onChange={(event) => setUnitId(event.target.value)}

@@ -66,10 +66,10 @@ function EditUserPage() {
     )
   }
 
-  if (error || !user) {
+  if (error || !user || (!isSuperAdmin && user.role !== 'staff')) {
     return (
       <div className="space-y-5">
-        <Alert type="error" message={error ?? 'User tidak ditemukan.'} />
+        <Alert type="error" message={error ?? (user ? 'Anda tidak memiliki akses untuk mengubah user ini.' : 'User tidak ditemukan.')} />
         <Link to="/admin/users" className={primaryButtonClass}>
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           Kembali ke Users

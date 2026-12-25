@@ -20,10 +20,20 @@ import {
   PRODUCTS,
   SITE,
   WHATSAPP_URL,
+  absoluteUrl,
   productWhatsappUrl,
 } from '../data/site'
 
+const CANONICAL_HOME = absoluteUrl('/')
+const STRUCTURED_DATA = JSON.stringify({
+  '@context': 'https://schema.org', '@graph': [
+    { '@type': 'ClothingStore', name: SITE.name, ...(CANONICAL_HOME ? { url: CANONICAL_HOME } : {}), description: SITE.description, image: absoluteUrl('/hero/slide-1.jpg') ?? '/hero/slide-1.jpg', logo: absoluteUrl('/logo.webp') ?? '/logo.webp', telephone: `+${SITE.whatsappNumber}`, sameAs: [SITE.instagram, SITE.tiktok, SITE.facebook], address: { '@type': 'PostalAddress', streetAddress: SITE.address, addressCountry: 'ID' }, openingHours: ['Mo-Fr 09:00-20:00', 'Sa 09:00-18:00', 'Su 10:00-16:00'] },
+    { '@type': 'ItemList', name: `Produk Unggulan ${SITE.name}`, itemListElement: PRODUCTS.map((p, i) => { const price = Number(p.price.replace(/[^\d]/g, '')); return { '@type': 'ListItem', position: i + 1, item: { '@type': 'Product', name: p.name, description: p.description, sku: p.code, image: absoluteUrl(p.image) ?? p.image, ...(price > 0 ? { offers: { '@type': 'Offer', priceCurrency: 'IDR', price, availability: 'https://schema.org/InStock' } } : {}) } } }) },
+  ],
+})
+
 export const Route = createFileRoute('/')({
+  head: () => ({ meta: [{ name: 'robots', content: 'index, follow, max-image-preview:large' }, ...(CANONICAL_HOME ? [{ property: 'og:url', content: CANONICAL_HOME }] : [])], ...(CANONICAL_HOME ? { links: [{ rel: 'canonical', href: CANONICAL_HOME }] } : {}), scripts: [{ type: 'application/ld+json', children: STRUCTURED_DATA }] }),
   component: App,
 })
 
@@ -80,11 +90,7 @@ function Hero() {
           }`}
           aria-hidden={index !== activeSlide}
         >
-          <img
-            src={item.image}
-            alt={item.imageAlt}
-            className="h-full w-full object-cover"
-          />
+          <img src={item.image} alt={item.imageAlt} fetchPriority={index === 0 ? 'high' : 'auto'} decoding="async" className="h-full w-full object-cover" />
           <div className="absolute inset-0 bg-gradient-to-r from-blue-950/95 via-blue-950/60 to-blue-950/20" />
           <div className="absolute inset-0 bg-gradient-to-t from-blue-950/85 via-transparent to-blue-950/35" />
         </div>
@@ -94,6 +100,7 @@ function Hero() {
         <div className="grid max-w-4xl">
           {HERO_SLIDES.map((item, index) => {
             const isActive = index === activeSlide
+            const HeadingTag = index === 0 ? 'h1' : 'p'
             return (
               <div
                 key={item.image}
@@ -104,12 +111,12 @@ function Hero() {
                 }`}
                 aria-hidden={!isActive}
               >
-                <h1 className="font-display text-[clamp(3rem,9vw,8.5rem)] leading-[0.92] tracking-wide text-white uppercase">
+                <HeadingTag className="font-display text-[clamp(3rem,9vw,8.5rem)] leading-[0.92] tracking-wide text-white uppercase">
                   {item.title}
                   <span className="block font-serif text-[0.48em] tracking-normal text-sky-200 italic normal-case">
                     {item.accent}
                   </span>
-                </h1>
+                </HeadingTag>
                 <p className="mt-6 min-h-[5.25rem] max-w-2xl text-lg leading-7 text-blue-100 sm:min-h-[3.5rem] sm:text-xl">
                   {item.description}
                 </p>
@@ -183,11 +190,7 @@ function App() {
                 href={category.href}
                 className="group relative aspect-[3/4] overflow-hidden rounded-2xl bg-blue-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
               >
-                <img
-                  src={category.image}
-                  alt={category.imageAlt}
-                  className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-105"
-                />
+                <img src={category.image} alt={category.imageAlt} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-105" />
                 <div className="absolute inset-0 bg-gradient-to-t from-blue-950/95 via-blue-950/25 to-transparent" />
                 <span className="absolute top-4 right-4 inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/50 text-white transition group-hover:bg-white group-hover:text-blue-950">
                   <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
@@ -290,11 +293,7 @@ function App() {
             {PRODUCTS.map((product) => (
               <article key={product.id} className="group flex flex-col">
                 <div className="relative aspect-[4/5] overflow-hidden rounded-2xl bg-blue-50">
-                  <img
-                    src={product.image}
-                    alt={product.imageAlt}
-                    className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
-                  />
+                  <img src={product.image} alt={product.imageAlt} loading="lazy" decoding="async" className="h-full w-full object-cover transition duration-700 group-hover:scale-105" />
                   {product.badge ? (
                     <span className="absolute top-3 left-3 rounded-full bg-blue-700 px-3 py-1 font-sans text-[11px] font-semibold tracking-normal text-white normal-case shadow-sm">
                       {product.badge}
@@ -335,12 +334,7 @@ function App() {
       </section>
 
       <section className="relative overflow-hidden bg-blue-950 py-24 sm:py-32">
-        <img
-          src="/hero/slide-3.jpg"
-          alt=""
-          aria-hidden="true"
-          className="absolute inset-0 h-full w-full object-cover opacity-30"
-        />
+        <img src="/hero/slide-3.jpg" alt="" aria-hidden="true" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover opacity-30" />
         <div className="absolute inset-0 bg-blue-950/70" />
         <div className="relative mx-auto max-w-4xl px-4 text-center sm:px-6 lg:px-8">
           <h2 className="font-display text-6xl leading-[0.86] tracking-wide text-white uppercase sm:text-8xl">

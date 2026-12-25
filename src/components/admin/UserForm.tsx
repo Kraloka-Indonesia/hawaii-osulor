@@ -49,10 +49,10 @@ export default function UserForm({
     setFormError(null)
     const errors: Record<string, string> = {}
     if (!name.trim()) errors.name = 'Nama wajib diisi.'
+    if (!username.trim()) errors.username = 'Username wajib diisi.'
     if (!isEdit && !password.trim()) errors.password = 'Password wajib diisi.'
-    if (password.trim() && password !== passwordConfirm) {
-      errors.password = 'Konfirmasi password tidak cocok.'
-    }
+    else if (password.trim() && password.trim().length < 8) errors.password = 'Password minimal 8 karakter.'
+    else if (password.trim() && password !== passwordConfirm) errors.password = 'Konfirmasi password tidak cocok.'
     setFieldErrors(errors)
     if (Object.keys(errors).length > 0) {
       setFormError('Periksa kembali data yang wajib diisi.')
@@ -122,7 +122,7 @@ export default function UserForm({
               className={inputClass}
             />
           </Field>
-          <Field label="Username" error={fieldErrors.username}>
+          <Field label="Username *" error={fieldErrors.username}>
             <input
               type="text"
               value={username}
@@ -170,10 +170,10 @@ export default function UserForm({
               value={role}
               onChange={(event) => setRole(event.target.value)}
               className={inputClass}
-              disabled={isEdit}
+              disabled={isEdit || !isSuperAdmin}
             >
               <option value="staff">Staff</option>
-              <option value="owner">Owner</option>
+              {isSuperAdmin ? <option value="owner">Owner</option> : null}
               {isSuperAdmin ? <option value="super_admin">Super Admin</option> : null}
             </select>
           </Field>

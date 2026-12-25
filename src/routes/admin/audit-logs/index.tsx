@@ -6,12 +6,11 @@ import {
   Search,
   X,
 } from 'lucide-react'
-import { auditLogsApi } from '../../../lib/api'
+import { ApiError, auditLogsApi } from '../../../lib/api'
 import type { ApiAuditLog, PaginationMeta } from '../../../lib/types'
 import { formatDateTime } from '../../../lib/format'
 import {
-  Card,
-  inputClass,
+  Alert, Card, inputClass,
 } from '../../../components/admin/ui'
 
 export const Route = createFileRoute('/admin/audit-logs/')({
@@ -36,6 +35,7 @@ function AdminAuditLogsPage() {
     total: 0,
   })
   const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -48,6 +48,7 @@ function AdminAuditLogsPage() {
   useEffect(() => {
     let cancelled = false
     setLoading(true)
+    setError(null)
     auditLogsApi
       .listPaginated({
         search: search || undefined,
@@ -63,9 +64,7 @@ function AdminAuditLogsPage() {
         setLogs(result.data)
         setMeta(result.meta)
       })
-      .catch(() => {
-        if (cancelled) return
-      })
+      .catch((err) => { if (!cancelled) setError(err instanceof ApiError ? err.message : 'Gagal memuat audit log.') })
       .finally(() => {
         forceFreshRef.current = false
         if (!cancelled) setLoading(false)
@@ -164,6 +163,8 @@ function AdminAuditLogsPage() {
         </select>
       </div>
 
+      {error ? <Alert type="error" message={error} /> : null}
+
       <Card noPadding className="overflow-hidden">
         <div className="p-4 xl:hidden">
           {loading && logs.length === 0 ? (
@@ -247,7 +248,7 @@ function AdminAuditLogsPage() {
                       {log.model_id ? <span className="ml-1 text-xs text-slate-400">#{log.model_id.slice(0, 8)}</span> : null}
                     </td>
                     <td className="px-4 py-4 text-sm text-slate-700">
-                      {log.user_id ? log.user_id.slice(0, 8) : '—'}
+                      {(log.actor as { name?: string } | null)?.name ?? (log.user_id ? log.user_id.slice(0, 8) : '—')}
                     </td>
                     <td className="px-4 py-4 text-xs text-slate-500">{log.ip_address || '—'}</td>
                     <td className="whitespace-nowrap px-4 py-4 text-xs text-slate-500">
@@ -372,9 +373,7 @@ function AdminAuditLogsPage() {
               </div>
             </dl>
 
-            {detailTarget.event !== 'deleted' &&
-            detailTarget.metadata !== null &&
-            detailTarget.metadata !== undefined ? (
+            {detailTarget.metadata && typeof detailTarget.metadata === 'object' && Object.keys(detailTarget.metadata).length > 0 ? (
               <div className="mt-5">
                 <h3 className="mb-2 text-sm font-semibold text-slate-900">
                   Perubahan Data

@@ -135,6 +135,7 @@ export function clearSession(notify = true) {
   window.localStorage.removeItem(REFRESH_KEY)
   window.localStorage.removeItem(EXPIRES_KEY)
   window.localStorage.removeItem(USER_KEY)
+  invalidateCache('')
 
   if (notify) {
     window.dispatchEvent(new Event(SESSION_EXPIRED_EVENT))
@@ -216,6 +217,8 @@ function deleteCacheEntry(key: string) {
     // Abaikan.
   }
 }
+
+const tenantHeaders = (): Record<string, string> => ({ ...(TENANT_ID ? { 'X-Tenant-ID': TENANT_ID } : {}), ...(TENANT_SLUG ? { 'X-Tenant-Slug': TENANT_SLUG } : {}) })
 
 function invalidateCache(fragment: string) {
   for (const key of Array.from(responseCache.keys())) {
@@ -316,6 +319,7 @@ async function refreshSession(): Promise<boolean> {
         headers: {
           Accept: 'application/json',
           'Content-Type': 'application/json',
+          ...tenantHeaders(),
         },
         body: JSON.stringify({ refresh_token: refreshToken }),
       })
@@ -377,6 +381,7 @@ async function executeRequest<T>(
 
   const headers: Record<string, string> = {
     Accept: 'application/json',
+    ...tenantHeaders(),
   }
 
   const isFormData = typeof FormData !== 'undefined' && body instanceof FormData
@@ -465,8 +470,8 @@ async function request<T>(
   }
 
   const url = buildUrl(path, options.query)
-  const token = auth ? (getToken() ?? '') : ''
-  const key = `GET:${url}:${token}`
+  const scope = auth ? (getStoredUser()?.id ?? 'auth') : 'pub'
+  const key = `GET:${url}:${scope}`
   const ttl = options.cacheTtlMs ?? 0
 
   if (ttl > 0) {
@@ -543,6 +548,7 @@ export const authApi = {
     }
 
     const user = (data?.user ?? null) as AuthUser | null
+    invalidateCache('')
     setSession(token, user, {
       refreshToken: data?.refresh_token ?? null,
       expiresAt: data?.expires_at ?? null,
