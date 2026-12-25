@@ -11,10 +11,14 @@ import {
   LayoutDashboard,
   LogOut,
   Menu,
-  MoreVertical,
+  Images,
   Package,
+  Ruler,
+  Tags,
+  ClipboardList,
   User,
-  X,
+  Users,
+  X
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import {
@@ -41,6 +45,11 @@ const NAV_ITEMS: Array<{
 }> = [
   { label: 'Dashboard', to: '/admin', icon: LayoutDashboard, exact: true },
   { label: 'Produk', to: '/admin/products', icon: Package },
+  { label: 'Units', to: '/admin/units', icon: Ruler },
+  { label: 'Kategori', to: '/admin/categories', icon: Tags },
+  { label: 'Galeri', to: '/admin/galleries', icon: Images },
+  { label: 'Users', to: '/admin/users', icon: Users },
+  { label: 'Audit Logs', to: '/admin/audit-logs', icon: ClipboardList },
 ]
 
 function roleLabel(role?: string | null) {
@@ -48,6 +57,13 @@ function roleLabel(role?: string | null) {
   if (role === 'owner') return 'Owner'
   if (role === 'staff') return 'Staff'
   return role ? role.replace(/_/g, ' ') : 'Admin'
+}
+
+function getInitials(name?: string | null) {
+  const parts = (name ?? '').trim().split(/\s+/).filter(Boolean)
+  if (parts.length === 0) return 'A'
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase()
+  return `${parts[0][0]}${parts[1][0]}`.toUpperCase()
 }
 
 function pageTitle(pathname: string) {
@@ -60,6 +76,21 @@ function pageTitle(pathname: string) {
     return 'Edit Produk'
   }
   if (pathname.startsWith('/admin/products')) return 'Katalog Produk'
+  if (pathname === '/admin/units/new') return 'Tambah Unit'
+  if (pathname.startsWith('/admin/units/') && pathname !== '/admin/units/') {
+    return 'Edit Unit'
+  }
+  if (pathname.startsWith('/admin/units')) return 'Units'
+  if (pathname === '/admin/categories/new') return 'Tambah Kategori'
+  if (pathname.startsWith('/admin/categories/')) return 'Edit Kategori'
+  if (pathname.startsWith('/admin/categories')) return 'Kategori'
+  if (pathname === '/admin/galleries/new') return 'Tambah Galeri'
+  if (pathname.startsWith('/admin/galleries/')) return 'Edit Galeri'
+  if (pathname.startsWith('/admin/galleries')) return 'Galeri'
+  if (pathname === '/admin/users/new') return 'Tambah User'
+  if (pathname.startsWith('/admin/users/')) return 'Edit User'
+  if (pathname.startsWith('/admin/users')) return 'Users'
+  if (pathname.startsWith('/admin/audit-logs')) return 'Audit Logs'
   return 'Dashboard'
 }
 
@@ -155,7 +186,11 @@ function AdminLayout() {
 
   if (!mounted || !getToken()) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#F4F8FF]">
+      <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-[#F4F8FF]">
+        <span
+          className="h-10 w-10 animate-spin rounded-full border-4 border-blue-200 border-t-blue-700"
+          aria-hidden="true"
+        />
         <p className="font-sans text-sm font-medium tracking-normal text-blue-700 normal-case">
           Memuat panel admin…
         </p>
@@ -225,7 +260,10 @@ function AdminLayout() {
       </div>
 
       <nav className="mt-2 flex-1 space-y-1 px-3" aria-label="Navigasi admin">
-        {NAV_ITEMS.map((item) => {
+        {NAV_ITEMS.filter((item) => {
+          if (item.to === '/admin/users' && user?.role === 'staff') return false
+          return true
+        }).map((item) => {
           const Icon = item.icon
           const active = isActive(item.to, item.exact)
           return (
@@ -274,9 +312,10 @@ function AdminLayout() {
             aria-label="Menu akun"
             aria-haspopup="menu"
             aria-expanded={userMenuOpen}
-            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-blue-200 transition hover:bg-blue-900/70 hover:text-white"
+            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-blue-700 font-sans text-xs font-bold tracking-wide text-white shadow-sm ring-2 ring-blue-900 transition hover:bg-blue-800"
+            title={user?.name ?? 'Admin'}
           >
-            <MoreVertical className="h-4 w-4" aria-hidden="true" />
+            {getInitials(user?.name)}
           </button>
 
           {userMenuOpen ? (
@@ -356,9 +395,10 @@ function AdminLayout() {
               aria-label="Menu akun"
               aria-haspopup="menu"
               aria-expanded={userMenuOpen}
-              className="inline-flex h-10 w-10 items-center justify-center rounded-md border border-slate-200 bg-white text-slate-600 transition hover:bg-slate-50 hover:text-slate-900"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-blue-700 font-sans text-xs font-bold tracking-wide text-white shadow-sm ring-2 ring-white transition hover:bg-blue-800"
+              title={user?.name ?? 'Admin'}
             >
-              <MoreVertical className="h-4 w-4" aria-hidden="true" />
+              {getInitials(user?.name)}
             </button>
             {userMenuOpen ? (
               <div
