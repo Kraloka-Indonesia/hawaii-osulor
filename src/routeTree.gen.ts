@@ -14,12 +14,22 @@ import { Route as AboutRouteImport } from './routes/about'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AdminIndexRouteImport } from './routes/admin/index'
 import { Route as AdminLoginRouteImport } from './routes/admin/login'
+import { Route as AdminAuditLogsIndexRouteImport } from './routes/admin/audit-logs/index'
+import { Route as AdminCategoriesIndexRouteImport } from './routes/admin/categories/index'
+import { Route as AdminCategoriesCategoryIdRouteImport } from './routes/admin/categories/$categoryId'
+import { Route as AdminCategoriesNewRouteImport } from './routes/admin/categories/new'
+import { Route as AdminGalleriesIndexRouteImport } from './routes/admin/galleries/index'
+import { Route as AdminGalleriesGalleryIdRouteImport } from './routes/admin/galleries/$galleryId'
+import { Route as AdminGalleriesNewRouteImport } from './routes/admin/galleries/new'
 import { Route as AdminProductsIndexRouteImport } from './routes/admin/products/index'
 import { Route as AdminProductsProductIdRouteImport } from './routes/admin/products/$productId'
 import { Route as AdminProductsNewRouteImport } from './routes/admin/products/new'
 import { Route as AdminUnitsIndexRouteImport } from './routes/admin/units/index'
 import { Route as AdminUnitsUnitIdRouteImport } from './routes/admin/units/$unitId'
 import { Route as AdminUnitsNewRouteImport } from './routes/admin/units/new'
+import { Route as AdminUsersIndexRouteImport } from './routes/admin/users/index'
+import { Route as AdminUsersUserIdRouteImport } from './routes/admin/users/$userId'
+import { Route as AdminUsersNewRouteImport } from './routes/admin/users/new'
 import { Route as AdminProductsDetailProductIdRouteImport } from './routes/admin/products/detail/$productId'
 
 const IndexRoute = IndexRouteImport.update({
@@ -45,6 +55,42 @@ const AdminIndexRoute = AdminIndexRouteImport.update({
 const AdminLoginRoute = AdminLoginRouteImport.update({
   id: '/login',
   path: '/login',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminAuditLogsIndexRoute = AdminAuditLogsIndexRouteImport.update({
+  id: '/audit-logs/',
+  path: '/audit-logs/',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminCategoriesIndexRoute = AdminCategoriesIndexRouteImport.update({
+  id: '/categories/',
+  path: '/categories/',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminCategoriesCategoryIdRoute =
+  AdminCategoriesCategoryIdRouteImport.update({
+    id: '/categories/$categoryId',
+    path: '/categories/$categoryId',
+    getParentRoute: () => AdminRoute,
+  } as any)
+const AdminCategoriesNewRoute = AdminCategoriesNewRouteImport.update({
+  id: '/categories/new',
+  path: '/categories/new',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminGalleriesIndexRoute = AdminGalleriesIndexRouteImport.update({
+  id: '/galleries/',
+  path: '/galleries/',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminGalleriesGalleryIdRoute = AdminGalleriesGalleryIdRouteImport.update({
+  id: '/galleries/$galleryId',
+  path: '/galleries/$galleryId',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminGalleriesNewRoute = AdminGalleriesNewRouteImport.update({
+  id: '/galleries/new',
+  path: '/galleries/new',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminProductsIndexRoute = AdminProductsIndexRouteImport.update({
@@ -77,6 +123,21 @@ const AdminUnitsNewRoute = AdminUnitsNewRouteImport.update({
   path: '/units/new',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminUsersIndexRoute = AdminUsersIndexRouteImport.update({
+  id: '/users/',
+  path: '/users/',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminUsersUserIdRoute = AdminUsersUserIdRouteImport.update({
+  id: '/users/$userId',
+  path: '/users/$userId',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminUsersNewRoute = AdminUsersNewRouteImport.update({
+  id: '/users/new',
+  path: '/users/new',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminProductsDetailProductIdRoute =
   AdminProductsDetailProductIdRouteImport.update({
     id: '/products/detail/$productId',
@@ -90,12 +151,22 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AdminRouteWithChildren
   '/admin/login': typeof AdminLoginRoute
   '/admin/': typeof AdminIndexRoute
+  '/admin/categories/$categoryId': typeof AdminCategoriesCategoryIdRoute
+  '/admin/categories/new': typeof AdminCategoriesNewRoute
+  '/admin/galleries/$galleryId': typeof AdminGalleriesGalleryIdRoute
+  '/admin/galleries/new': typeof AdminGalleriesNewRoute
   '/admin/products/$productId': typeof AdminProductsProductIdRoute
   '/admin/products/new': typeof AdminProductsNewRoute
   '/admin/units/$unitId': typeof AdminUnitsUnitIdRoute
   '/admin/units/new': typeof AdminUnitsNewRoute
+  '/admin/users/$userId': typeof AdminUsersUserIdRoute
+  '/admin/users/new': typeof AdminUsersNewRoute
+  '/admin/audit-logs/': typeof AdminAuditLogsIndexRoute
+  '/admin/categories/': typeof AdminCategoriesIndexRoute
+  '/admin/galleries/': typeof AdminGalleriesIndexRoute
   '/admin/products/': typeof AdminProductsIndexRoute
   '/admin/units/': typeof AdminUnitsIndexRoute
+  '/admin/users/': typeof AdminUsersIndexRoute
   '/admin/products/detail/$productId': typeof AdminProductsDetailProductIdRoute
 }
 export interface FileRoutesByTo {
@@ -103,12 +174,22 @@ export interface FileRoutesByTo {
   '/about': typeof AboutRoute
   '/admin/login': typeof AdminLoginRoute
   '/admin': typeof AdminIndexRoute
+  '/admin/categories/$categoryId': typeof AdminCategoriesCategoryIdRoute
+  '/admin/categories/new': typeof AdminCategoriesNewRoute
+  '/admin/galleries/$galleryId': typeof AdminGalleriesGalleryIdRoute
+  '/admin/galleries/new': typeof AdminGalleriesNewRoute
   '/admin/products/$productId': typeof AdminProductsProductIdRoute
   '/admin/products/new': typeof AdminProductsNewRoute
   '/admin/units/$unitId': typeof AdminUnitsUnitIdRoute
   '/admin/units/new': typeof AdminUnitsNewRoute
+  '/admin/users/$userId': typeof AdminUsersUserIdRoute
+  '/admin/users/new': typeof AdminUsersNewRoute
+  '/admin/audit-logs': typeof AdminAuditLogsIndexRoute
+  '/admin/categories': typeof AdminCategoriesIndexRoute
+  '/admin/galleries': typeof AdminGalleriesIndexRoute
   '/admin/products': typeof AdminProductsIndexRoute
   '/admin/units': typeof AdminUnitsIndexRoute
+  '/admin/users': typeof AdminUsersIndexRoute
   '/admin/products/detail/$productId': typeof AdminProductsDetailProductIdRoute
 }
 export interface FileRoutesById {
@@ -118,12 +199,22 @@ export interface FileRoutesById {
   '/admin': typeof AdminRouteWithChildren
   '/admin/login': typeof AdminLoginRoute
   '/admin/': typeof AdminIndexRoute
+  '/admin/categories/$categoryId': typeof AdminCategoriesCategoryIdRoute
+  '/admin/categories/new': typeof AdminCategoriesNewRoute
+  '/admin/galleries/$galleryId': typeof AdminGalleriesGalleryIdRoute
+  '/admin/galleries/new': typeof AdminGalleriesNewRoute
   '/admin/products/$productId': typeof AdminProductsProductIdRoute
   '/admin/products/new': typeof AdminProductsNewRoute
   '/admin/units/$unitId': typeof AdminUnitsUnitIdRoute
   '/admin/units/new': typeof AdminUnitsNewRoute
+  '/admin/users/$userId': typeof AdminUsersUserIdRoute
+  '/admin/users/new': typeof AdminUsersNewRoute
+  '/admin/audit-logs/': typeof AdminAuditLogsIndexRoute
+  '/admin/categories/': typeof AdminCategoriesIndexRoute
+  '/admin/galleries/': typeof AdminGalleriesIndexRoute
   '/admin/products/': typeof AdminProductsIndexRoute
   '/admin/units/': typeof AdminUnitsIndexRoute
+  '/admin/users/': typeof AdminUsersIndexRoute
   '/admin/products/detail/$productId': typeof AdminProductsDetailProductIdRoute
 }
 export interface FileRouteTypes {
@@ -134,12 +225,22 @@ export interface FileRouteTypes {
     | '/admin'
     | '/admin/login'
     | '/admin/'
+    | '/admin/categories/$categoryId'
+    | '/admin/categories/new'
+    | '/admin/galleries/$galleryId'
+    | '/admin/galleries/new'
     | '/admin/products/$productId'
     | '/admin/products/new'
     | '/admin/units/$unitId'
     | '/admin/units/new'
+    | '/admin/users/$userId'
+    | '/admin/users/new'
+    | '/admin/audit-logs/'
+    | '/admin/categories/'
+    | '/admin/galleries/'
     | '/admin/products/'
     | '/admin/units/'
+    | '/admin/users/'
     | '/admin/products/detail/$productId'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -147,12 +248,22 @@ export interface FileRouteTypes {
     | '/about'
     | '/admin/login'
     | '/admin'
+    | '/admin/categories/$categoryId'
+    | '/admin/categories/new'
+    | '/admin/galleries/$galleryId'
+    | '/admin/galleries/new'
     | '/admin/products/$productId'
     | '/admin/products/new'
     | '/admin/units/$unitId'
     | '/admin/units/new'
+    | '/admin/users/$userId'
+    | '/admin/users/new'
+    | '/admin/audit-logs'
+    | '/admin/categories'
+    | '/admin/galleries'
     | '/admin/products'
     | '/admin/units'
+    | '/admin/users'
     | '/admin/products/detail/$productId'
   id:
     | '__root__'
@@ -161,12 +272,22 @@ export interface FileRouteTypes {
     | '/admin'
     | '/admin/login'
     | '/admin/'
+    | '/admin/categories/$categoryId'
+    | '/admin/categories/new'
+    | '/admin/galleries/$galleryId'
+    | '/admin/galleries/new'
     | '/admin/products/$productId'
     | '/admin/products/new'
     | '/admin/units/$unitId'
     | '/admin/units/new'
+    | '/admin/users/$userId'
+    | '/admin/users/new'
+    | '/admin/audit-logs/'
+    | '/admin/categories/'
+    | '/admin/galleries/'
     | '/admin/products/'
     | '/admin/units/'
+    | '/admin/users/'
     | '/admin/products/detail/$productId'
   fileRoutesById: FileRoutesById
 }
@@ -213,6 +334,55 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminLoginRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/audit-logs/': {
+      id: '/admin/audit-logs/'
+      path: '/audit-logs'
+      fullPath: '/admin/audit-logs/'
+      preLoaderRoute: typeof AdminAuditLogsIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/categories/': {
+      id: '/admin/categories/'
+      path: '/categories'
+      fullPath: '/admin/categories/'
+      preLoaderRoute: typeof AdminCategoriesIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/categories/$categoryId': {
+      id: '/admin/categories/$categoryId'
+      path: '/categories/$categoryId'
+      fullPath: '/admin/categories/$categoryId'
+      preLoaderRoute: typeof AdminCategoriesCategoryIdRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/categories/new': {
+      id: '/admin/categories/new'
+      path: '/categories/new'
+      fullPath: '/admin/categories/new'
+      preLoaderRoute: typeof AdminCategoriesNewRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/galleries/': {
+      id: '/admin/galleries/'
+      path: '/galleries'
+      fullPath: '/admin/galleries/'
+      preLoaderRoute: typeof AdminGalleriesIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/galleries/$galleryId': {
+      id: '/admin/galleries/$galleryId'
+      path: '/galleries/$galleryId'
+      fullPath: '/admin/galleries/$galleryId'
+      preLoaderRoute: typeof AdminGalleriesGalleryIdRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/galleries/new': {
+      id: '/admin/galleries/new'
+      path: '/galleries/new'
+      fullPath: '/admin/galleries/new'
+      preLoaderRoute: typeof AdminGalleriesNewRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/products/': {
       id: '/admin/products/'
       path: '/products'
@@ -255,6 +425,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminUnitsNewRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/users/': {
+      id: '/admin/users/'
+      path: '/users'
+      fullPath: '/admin/users/'
+      preLoaderRoute: typeof AdminUsersIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/users/$userId': {
+      id: '/admin/users/$userId'
+      path: '/users/$userId'
+      fullPath: '/admin/users/$userId'
+      preLoaderRoute: typeof AdminUsersUserIdRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/users/new': {
+      id: '/admin/users/new'
+      path: '/users/new'
+      fullPath: '/admin/users/new'
+      preLoaderRoute: typeof AdminUsersNewRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/products/detail/$productId': {
       id: '/admin/products/detail/$productId'
       path: '/products/detail/$productId'
@@ -268,24 +459,44 @@ declare module '@tanstack/react-router' {
 interface AdminRouteChildren {
   AdminLoginRoute: typeof AdminLoginRoute
   AdminIndexRoute: typeof AdminIndexRoute
+  AdminCategoriesCategoryIdRoute: typeof AdminCategoriesCategoryIdRoute
+  AdminCategoriesNewRoute: typeof AdminCategoriesNewRoute
+  AdminGalleriesGalleryIdRoute: typeof AdminGalleriesGalleryIdRoute
+  AdminGalleriesNewRoute: typeof AdminGalleriesNewRoute
   AdminProductsProductIdRoute: typeof AdminProductsProductIdRoute
   AdminProductsNewRoute: typeof AdminProductsNewRoute
   AdminUnitsUnitIdRoute: typeof AdminUnitsUnitIdRoute
   AdminUnitsNewRoute: typeof AdminUnitsNewRoute
+  AdminUsersUserIdRoute: typeof AdminUsersUserIdRoute
+  AdminUsersNewRoute: typeof AdminUsersNewRoute
+  AdminAuditLogsIndexRoute: typeof AdminAuditLogsIndexRoute
+  AdminCategoriesIndexRoute: typeof AdminCategoriesIndexRoute
+  AdminGalleriesIndexRoute: typeof AdminGalleriesIndexRoute
   AdminProductsIndexRoute: typeof AdminProductsIndexRoute
   AdminUnitsIndexRoute: typeof AdminUnitsIndexRoute
+  AdminUsersIndexRoute: typeof AdminUsersIndexRoute
   AdminProductsDetailProductIdRoute: typeof AdminProductsDetailProductIdRoute
 }
 
 const AdminRouteChildren: AdminRouteChildren = {
   AdminLoginRoute: AdminLoginRoute,
   AdminIndexRoute: AdminIndexRoute,
+  AdminCategoriesCategoryIdRoute: AdminCategoriesCategoryIdRoute,
+  AdminCategoriesNewRoute: AdminCategoriesNewRoute,
+  AdminGalleriesGalleryIdRoute: AdminGalleriesGalleryIdRoute,
+  AdminGalleriesNewRoute: AdminGalleriesNewRoute,
   AdminProductsProductIdRoute: AdminProductsProductIdRoute,
   AdminProductsNewRoute: AdminProductsNewRoute,
   AdminUnitsUnitIdRoute: AdminUnitsUnitIdRoute,
   AdminUnitsNewRoute: AdminUnitsNewRoute,
+  AdminUsersUserIdRoute: AdminUsersUserIdRoute,
+  AdminUsersNewRoute: AdminUsersNewRoute,
+  AdminAuditLogsIndexRoute: AdminAuditLogsIndexRoute,
+  AdminCategoriesIndexRoute: AdminCategoriesIndexRoute,
+  AdminGalleriesIndexRoute: AdminGalleriesIndexRoute,
   AdminProductsIndexRoute: AdminProductsIndexRoute,
   AdminUnitsIndexRoute: AdminUnitsIndexRoute,
+  AdminUsersIndexRoute: AdminUsersIndexRoute,
   AdminProductsDetailProductIdRoute: AdminProductsDetailProductIdRoute,
 }
 
