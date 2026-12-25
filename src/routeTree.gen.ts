@@ -17,6 +17,9 @@ import { Route as AdminLoginRouteImport } from './routes/admin/login'
 import { Route as AdminProductsIndexRouteImport } from './routes/admin/products/index'
 import { Route as AdminProductsProductIdRouteImport } from './routes/admin/products/$productId'
 import { Route as AdminProductsNewRouteImport } from './routes/admin/products/new'
+import { Route as AdminUnitsIndexRouteImport } from './routes/admin/units/index'
+import { Route as AdminUnitsUnitIdRouteImport } from './routes/admin/units/$unitId'
+import { Route as AdminUnitsNewRouteImport } from './routes/admin/units/new'
 import { Route as AdminProductsDetailProductIdRouteImport } from './routes/admin/products/detail/$productId'
 
 const IndexRoute = IndexRouteImport.update({
@@ -59,6 +62,21 @@ const AdminProductsNewRoute = AdminProductsNewRouteImport.update({
   path: '/products/new',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminUnitsIndexRoute = AdminUnitsIndexRouteImport.update({
+  id: '/units/',
+  path: '/units/',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminUnitsUnitIdRoute = AdminUnitsUnitIdRouteImport.update({
+  id: '/units/$unitId',
+  path: '/units/$unitId',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminUnitsNewRoute = AdminUnitsNewRouteImport.update({
+  id: '/units/new',
+  path: '/units/new',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminProductsDetailProductIdRoute =
   AdminProductsDetailProductIdRouteImport.update({
     id: '/products/detail/$productId',
@@ -74,7 +92,10 @@ export interface FileRoutesByFullPath {
   '/admin/': typeof AdminIndexRoute
   '/admin/products/$productId': typeof AdminProductsProductIdRoute
   '/admin/products/new': typeof AdminProductsNewRoute
+  '/admin/units/$unitId': typeof AdminUnitsUnitIdRoute
+  '/admin/units/new': typeof AdminUnitsNewRoute
   '/admin/products/': typeof AdminProductsIndexRoute
+  '/admin/units/': typeof AdminUnitsIndexRoute
   '/admin/products/detail/$productId': typeof AdminProductsDetailProductIdRoute
 }
 export interface FileRoutesByTo {
@@ -84,7 +105,10 @@ export interface FileRoutesByTo {
   '/admin': typeof AdminIndexRoute
   '/admin/products/$productId': typeof AdminProductsProductIdRoute
   '/admin/products/new': typeof AdminProductsNewRoute
+  '/admin/units/$unitId': typeof AdminUnitsUnitIdRoute
+  '/admin/units/new': typeof AdminUnitsNewRoute
   '/admin/products': typeof AdminProductsIndexRoute
+  '/admin/units': typeof AdminUnitsIndexRoute
   '/admin/products/detail/$productId': typeof AdminProductsDetailProductIdRoute
 }
 export interface FileRoutesById {
@@ -96,7 +120,10 @@ export interface FileRoutesById {
   '/admin/': typeof AdminIndexRoute
   '/admin/products/$productId': typeof AdminProductsProductIdRoute
   '/admin/products/new': typeof AdminProductsNewRoute
+  '/admin/units/$unitId': typeof AdminUnitsUnitIdRoute
+  '/admin/units/new': typeof AdminUnitsNewRoute
   '/admin/products/': typeof AdminProductsIndexRoute
+  '/admin/units/': typeof AdminUnitsIndexRoute
   '/admin/products/detail/$productId': typeof AdminProductsDetailProductIdRoute
 }
 export interface FileRouteTypes {
@@ -109,7 +136,10 @@ export interface FileRouteTypes {
     | '/admin/'
     | '/admin/products/$productId'
     | '/admin/products/new'
+    | '/admin/units/$unitId'
+    | '/admin/units/new'
     | '/admin/products/'
+    | '/admin/units/'
     | '/admin/products/detail/$productId'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -119,7 +149,10 @@ export interface FileRouteTypes {
     | '/admin'
     | '/admin/products/$productId'
     | '/admin/products/new'
+    | '/admin/units/$unitId'
+    | '/admin/units/new'
     | '/admin/products'
+    | '/admin/units'
     | '/admin/products/detail/$productId'
   id:
     | '__root__'
@@ -130,7 +163,10 @@ export interface FileRouteTypes {
     | '/admin/'
     | '/admin/products/$productId'
     | '/admin/products/new'
+    | '/admin/units/$unitId'
+    | '/admin/units/new'
     | '/admin/products/'
+    | '/admin/units/'
     | '/admin/products/detail/$productId'
   fileRoutesById: FileRoutesById
 }
@@ -198,6 +234,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminProductsNewRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/units/': {
+      id: '/admin/units/'
+      path: '/units'
+      fullPath: '/admin/units/'
+      preLoaderRoute: typeof AdminUnitsIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/units/$unitId': {
+      id: '/admin/units/$unitId'
+      path: '/units/$unitId'
+      fullPath: '/admin/units/$unitId'
+      preLoaderRoute: typeof AdminUnitsUnitIdRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/units/new': {
+      id: '/admin/units/new'
+      path: '/units/new'
+      fullPath: '/admin/units/new'
+      preLoaderRoute: typeof AdminUnitsNewRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/products/detail/$productId': {
       id: '/admin/products/detail/$productId'
       path: '/products/detail/$productId'
@@ -213,7 +270,10 @@ interface AdminRouteChildren {
   AdminIndexRoute: typeof AdminIndexRoute
   AdminProductsProductIdRoute: typeof AdminProductsProductIdRoute
   AdminProductsNewRoute: typeof AdminProductsNewRoute
+  AdminUnitsUnitIdRoute: typeof AdminUnitsUnitIdRoute
+  AdminUnitsNewRoute: typeof AdminUnitsNewRoute
   AdminProductsIndexRoute: typeof AdminProductsIndexRoute
+  AdminUnitsIndexRoute: typeof AdminUnitsIndexRoute
   AdminProductsDetailProductIdRoute: typeof AdminProductsDetailProductIdRoute
 }
 
@@ -222,7 +282,10 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminIndexRoute: AdminIndexRoute,
   AdminProductsProductIdRoute: AdminProductsProductIdRoute,
   AdminProductsNewRoute: AdminProductsNewRoute,
+  AdminUnitsUnitIdRoute: AdminUnitsUnitIdRoute,
+  AdminUnitsNewRoute: AdminUnitsNewRoute,
   AdminProductsIndexRoute: AdminProductsIndexRoute,
+  AdminUnitsIndexRoute: AdminUnitsIndexRoute,
   AdminProductsDetailProductIdRoute: AdminProductsDetailProductIdRoute,
 }
 
