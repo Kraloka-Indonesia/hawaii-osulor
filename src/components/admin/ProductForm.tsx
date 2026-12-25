@@ -111,6 +111,8 @@ export default function ProductForm({
   onSubmit,
 }: ProductFormProps) {
   const [name, setName] = useState(initial?.name ?? '')
+  const [slug, setSlug] = useState(initial?.slug ?? '')
+  const [slugTouched, setSlugTouched] = useState(Boolean(initial?.slug))
   const [description, setDescription] = useState(initial?.description ?? '')
   const [code, setCode] = useState(initial?.code ?? '')
   const [stock, setStock] = useState(
@@ -211,6 +213,9 @@ export default function ProductForm({
 
   function handleNameChange(value: string) {
     setName(value)
+    if (!slugTouched) {
+      setSlug(slugify(value))
+    }
   }
 
   function addImageUrl() {
@@ -367,7 +372,7 @@ export default function ProductForm({
 
     return {
       name: name.trim(),
-      slug: slugify(name),
+      slug: slug.trim() ? slug.trim() : slugify(name),
       description: textOrNull(description),
       code: textOrNull(code),
       stock: numberOrNull(stock),
@@ -477,6 +482,18 @@ export default function ProductForm({
                   value={name}
                   onChange={(event) => handleNameChange(event.target.value)}
                   placeholder="Contoh: Kemeja Linen Aloha"
+                  className={inputClass}
+                />
+              </Field>
+
+              <Field label="Slug (Otomatis)" hint="Dibuat otomatis dari nama, bisa diedit.">
+                <input
+                  type="text"
+                  value={slug}
+                  onChange={(event) => {
+                    setSlug(event.target.value)
+                    setSlugTouched(true)
+                  }}
                   className={inputClass}
                 />
               </Field>

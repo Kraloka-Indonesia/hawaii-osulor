@@ -12,7 +12,6 @@ import { ApiError, productsApi } from '../../../../lib/api'
 import type { Product } from '../../../../lib/types'
 import {
   formatCurrency,
-  formatDate,
   formatDateTime,
   formatProductPrice,
 } from '../../../../lib/format'
@@ -140,7 +139,7 @@ function ProductDetailPage() {
             {product.name}
           </h1>
           <p className="mt-1.5 text-sm text-slate-500">
-            Detail produk · Diperbarui {formatDate(product.updated_at)}
+            Detail produk · Diperbarui {formatDateTime(product.updated_at)}
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
