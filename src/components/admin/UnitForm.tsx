@@ -18,6 +18,7 @@ type UnitFormProps = {
   mode: 'create' | 'edit'
   submitLabel: string
   onSubmit: (payload: UnitPayload) => Promise<void>
+  onCancel?: () => void
 }
 
 export default function UnitForm({
@@ -25,6 +26,7 @@ export default function UnitForm({
   mode,
   submitLabel,
   onSubmit,
+  onCancel,
 }: UnitFormProps) {
   const [name, setName] = useState(initial?.name ?? '')
   const [acronym, setAcronym] = useState(initial?.acronym ?? '')
@@ -73,13 +75,15 @@ export default function UnitForm({
     <form onSubmit={handleSubmit} className="space-y-6" noValidate>
       <div className="flex flex-col gap-5 border-b border-slate-200 pb-6 lg:flex-row lg:items-center lg:justify-between">
         <div className="min-w-0">
-          <Link
-            to="/admin/units"
-            className="inline-flex items-center gap-1.5 font-sans text-sm font-medium text-slate-500 transition hover:text-blue-700"
-          >
-            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-            Units
-          </Link>
+          {!onCancel ? (
+            <Link
+              to="/admin/units"
+              className="inline-flex items-center gap-1.5 font-sans text-sm font-medium text-slate-500 transition hover:text-blue-700"
+            >
+              <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+              Units
+            </Link>
+          ) : null}
           <h1 className="mt-2 font-sans text-2xl leading-tight font-semibold tracking-tight text-slate-900 sm:text-3xl">
             {isEdit ? 'Edit Unit' : 'Tambah Unit'}
           </h1>
@@ -88,19 +92,6 @@ export default function UnitForm({
               ? 'Perbarui informasi satuan produk.'
               : 'Tambahkan satuan baru untuk produk.'}
           </p>
-        </div>
-        <div className="flex shrink-0 flex-col gap-2 sm:flex-row">
-          <Link to="/admin/units" className={secondaryButtonClass}>
-            Batal
-          </Link>
-          <button
-            type="submit"
-            disabled={submitting}
-            className={primaryButtonClass}
-          >
-            <Save className="h-4 w-4" aria-hidden="true" />
-            {submitting ? 'Menyimpan�' : submitLabel}
-          </button>
         </div>
       </div>
 
@@ -135,6 +126,29 @@ export default function UnitForm({
           </Field>
         </div>
       </Card>
+      <div className="flex flex-col-reverse gap-3 border-t border-slate-200 pt-6 sm:flex-row sm:justify-end">
+        {onCancel ? (
+          <button
+            type="button"
+            onClick={onCancel}
+            className={secondaryButtonClass}
+          >
+            Batal
+          </button>
+        ) : (
+          <Link to="/admin/units" className={secondaryButtonClass}>
+            Batal
+          </Link>
+        )}
+        <button
+          type="submit"
+          disabled={submitting}
+          className={primaryButtonClass}
+        >
+          <Save className="h-4 w-4" aria-hidden="true" />
+          {submitting ? 'Menyimpan…' : submitLabel}
+        </button>
+      </div>
     </form>
   )
 }

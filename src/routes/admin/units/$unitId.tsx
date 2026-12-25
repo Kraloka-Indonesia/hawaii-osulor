@@ -45,7 +45,7 @@ function EditUnitPage() {
   if (loading) {
     return (
       <div className="space-y-4">
-        <p className="font-sans text-sm font-medium normal-case text-blue-700">Memuat unit…</p>
+        <p className="font-sans text-sm font-medium normal-case text-blue-700">Memuat unitâ€¦</p>
         <div className="h-48 animate-pulse rounded-lg bg-slate-100" />
       </div>
     )

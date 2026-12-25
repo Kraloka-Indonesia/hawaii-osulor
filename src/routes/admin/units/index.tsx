@@ -10,22 +10,18 @@ import {
   MoreVertical,
   Pencil,
   Plus,
-  RefreshCw,
-  Ruler,
   Search,
-  SlidersHorizontal,
   Trash2,
   X,
 } from 'lucide-react'
 import { ApiError, unitsApi } from '../../../lib/api'
 import type { ApiUnit, PaginationMeta } from '../../../lib/types'
-import { formatDate } from '../../../lib/format'
+import { formatDateTime } from '../../../lib/format'
 import {
   Alert,
   Card,
   dangerButtonClass,
   inputClass,
-  labelClass,
   primaryButtonClass,
   secondaryButtonClass,
 } from '../../../components/admin/ui'
@@ -53,10 +49,7 @@ function UnitActionMenu({
   onDelete: (unit: ApiUnit) => void
 }) {
   const [open, setOpen] = useState(false)
-  const [position, setPosition] = useState<{
-    top: number
-    left: number
-  } | null>(null)
+  const [position, setPosition] = useState<{ top: number; left: number } | null>(null)
   const buttonRef = useRef<HTMLButtonElement>(null)
   const menuRef = useRef<HTMLDivElement>(null)
 
@@ -64,11 +57,7 @@ function UnitActionMenu({
     if (!open) return
     function handlePointerDown(event: PointerEvent) {
       const target = event.target as Node
-      if (
-        menuRef.current?.contains(target) ||
-        buttonRef.current?.contains(target)
-      )
-        return
+      if (menuRef.current?.contains(target) || buttonRef.current?.contains(target)) return
       setOpen(false)
     }
     function handleKeyDown(event: KeyboardEvent) {
@@ -121,11 +110,7 @@ function UnitActionMenu({
             <div
               ref={menuRef}
               role="menu"
-              style={{
-                top: position.top,
-                left: position.left,
-                width: MENU_WIDTH,
-              }}
+              style={{ top: position.top, left: position.left, width: MENU_WIDTH }}
               className="fixed z-[80] rounded-lg border border-slate-200 bg-white p-1 shadow-xl shadow-slate-900/10"
             >
               <Link
@@ -177,11 +162,9 @@ function AdminUnitsPage() {
     total: 0,
   })
   const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
   const [deleteTarget, setDeleteTarget] = useState<ApiUnit | null>(null)
   const [deleting, setDeleting] = useState(false)
   const [deleteError, setDeleteError] = useState<string | null>(null)
-  const [filterOpen, setFilterOpen] = useState(false)
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -194,7 +177,6 @@ function AdminUnitsPage() {
   useEffect(() => {
     let cancelled = false
     setLoading(true)
-    setError(null)
     unitsApi
       .listPaginated({
         search: search || undefined,
@@ -208,11 +190,8 @@ function AdminUnitsPage() {
         setUnits(result.data)
         setMeta(result.meta)
       })
-      .catch((err) => {
+      .catch(() => {
         if (cancelled) return
-        setError(
-          err instanceof ApiError ? err.message : 'Gagal memuat daftar unit.',
-        )
       })
       .finally(() => {
         forceFreshRef.current = false
@@ -245,22 +224,15 @@ function AdminUnitsPage() {
         setReloadKey((key) => key + 1)
       }
     } catch (err) {
-      setDeleteError(
-        err instanceof ApiError ? err.message : 'Gagal menghapus unit.',
-      )
+      setDeleteError(err instanceof ApiError ? err.message : 'Gagal menghapus unit.')
     } finally {
       setDeleting(false)
     }
   }
 
-  const activeFilterCount = (perPage !== 15 ? 1 : 0) + (sortBy ? 1 : 0)
   const pageNumbers: Array<number> = []
   for (let number = 1; number <= meta.last_page; number += 1) {
-    if (
-      number === 1 ||
-      number === meta.last_page ||
-      Math.abs(number - meta.current_page) <= 1
-    ) {
+    if (number === 1 || number === meta.last_page || Math.abs(number - meta.current_page) <= 1) {
       pageNumbers.push(number)
     }
   }
@@ -293,7 +265,7 @@ function AdminUnitsPage() {
               type="search"
               value={searchInput}
               onChange={(event) => setSearchInput(event.target.value)}
-              placeholder="Cari nama atau acronym�"
+              placeholder="Cari nama atau acronym…"
               className={`${inputClass} pl-10`}
             />
             {searchInput ? (
@@ -308,152 +280,41 @@ function AdminUnitsPage() {
             ) : null}
           </div>
 
-          <div className="grid grid-cols-2 gap-2 lg:flex lg:shrink-0">
-            <button
-              type="button"
-              onClick={() => setFilterOpen(true)}
-              className={`${secondaryButtonClass} w-full lg:hidden`}
-            >
-              <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
-              Filter
-              {activeFilterCount > 0 ? (
-                <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-md bg-blue-700 px-1.5 font-sans text-xs font-semibold text-white">
-                  {activeFilterCount}
-                </span>
-              ) : null}
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                forceFreshRef.current = true
-                setReloadKey((key) => key + 1)
-              }}
-              disabled={loading}
-              aria-label="Muat ulang unit"
-              className={`${secondaryButtonClass} w-full lg:w-auto`}
-            >
-              <RefreshCw
-                className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`}
-                aria-hidden="true"
-              />
-              <span className="hidden sm:inline">Muat Ulang</span>
-            </button>
-          </div>
+          <div className="lg:flex lg:shrink-0" />
         </div>
-
-        <div className="mt-4 hidden border-t border-slate-200 pt-4 lg:block">
-          <div className="grid gap-4 md:grid-cols-3">
-            <div>
-              <label className={labelClass}>Urutkan</label>
-              <select
-                value={sortBy ? `${sortBy}:${sortDir}` : ''}
-                onChange={(event) => {
-                  const [key, dir] = event.target.value.split(':')
-                  setSortBy(key || '')
-                  setSortDir(dir === 'desc' ? 'desc' : 'asc')
-                  setPage(1)
-                }}
-                className={inputClass}
-              >
-                <option value="">Default</option>
-                <option value="name:asc">Nama A�Z</option>
-                <option value="name:desc">Nama Z�A</option>
-                <option value="acronym:asc">Acronym A�Z</option>
-                <option value="acronym:desc">Acronym Z�A</option>
-                <option value="created_at:desc">Terbaru dibuat</option>
-                <option value="updated_at:desc">Terbaru diubah</option>
-              </select>
-            </div>
-            <div>
-              <label className={labelClass}>Per Halaman</label>
-              <select
-                value={perPage}
-                onChange={(event) => {
-                  setPerPage(Number(event.target.value))
-                  setPage(1)
-                }}
-                className={inputClass}
-              >
-                <option value={15}>15</option>
-                <option value={30}>30</option>
-                <option value={50}>50</option>
-              </select>
-            </div>
-          </div>
-          {activeFilterCount > 0 ? (
-            <div className="mt-3 flex items-center justify-between gap-3">
-              <p className="text-xs text-slate-500">
-                {activeFilterCount} filter aktif
-              </p>
-              <button
-                type="button"
-                onClick={() => {
-                  setSortBy('')
-                  setSortDir('asc')
-                  setPerPage(15)
-                  setPage(1)
-                }}
-                className="font-sans text-xs font-semibold text-blue-700 hover:underline"
-              >
-                Reset filter
-              </button>
-            </div>
-          ) : null}
-        </div>
-
-        {activeFilterCount > 0 ? (
-          <div className="mt-3 flex items-center justify-between gap-3 border-t border-slate-200 pt-3 lg:hidden">
-            <p className="text-xs text-slate-500">
-              {activeFilterCount} filter aktif
-            </p>
-            <button
-              type="button"
-              onClick={() => {
-                setSortBy('')
-                setSortDir('asc')
-                setPerPage(15)
-                setPage(1)
-              }}
-              className="font-sans text-xs font-semibold text-blue-700 hover:underline"
-            >
-              Reset filter
-            </button>
-          </div>
-        ) : null}
       </Card>
 
-      {error ? <Alert type="error" message={error} /> : null}
+      <div className="flex items-center justify-end gap-2">
+        <label className="text-sm text-slate-500">Per halaman</label>
+        <select
+          value={perPage}
+          onChange={(event) => {
+            setPerPage(Number(event.target.value))
+            setPage(1)
+          }}
+          className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
+        >
+          <option value={15}>15</option>
+          <option value={50}>50</option>
+          <option value={100}>100</option>
+        </select>
+      </div>
 
       <Card noPadding className="overflow-hidden">
         <div className="p-4 xl:hidden">
           {loading && units.length === 0 ? (
             <div className="space-y-3">
               {[0, 1, 2].map((i) => (
-                <div
-                  key={i}
-                  className="h-20 animate-pulse rounded-lg bg-slate-100"
-                />
+                <div key={i} className="h-20 animate-pulse rounded-lg bg-slate-100" />
               ))}
             </div>
           ) : units.length === 0 ? (
             <div className="py-12 text-center">
-              <Ruler
-                className="mx-auto h-10 w-10 text-slate-300"
-                aria-hidden="true"
-              />
               <p className="mt-3 text-sm font-medium text-slate-700">
                 {search ? 'Tidak ada unit yang cocok.' : 'Belum ada unit.'}
               </p>
-              <p className="mt-1 text-xs text-slate-500">
-                {search
-                  ? 'Coba kata kunci lain.'
-                  : 'Tambahkan unit pertama seperti pcs, lusin, atau pack.'}
-              </p>
               {!search ? (
-                <Link
-                  to="/admin/units/new"
-                  className={`${primaryButtonClass} mt-5`}
-                >
+                <Link to="/admin/units/new" className={`${primaryButtonClass} mt-5`}>
                   <Plus className="h-4 w-4" aria-hidden="true" />
                   Tambah Unit
                 </Link>
@@ -465,14 +326,10 @@ function AdminUnitsPage() {
                 <article key={unit.id} className="py-4 first:pt-0 last:pb-0">
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-semibold text-slate-900">
-                        {unit.name}
-                      </p>
-                      <p className="mt-0.5 text-xs text-slate-500">
-                        Acronym: {unit.acronym || '�'}
-                      </p>
+                      <p className="truncate text-sm font-semibold text-slate-900">{unit.name}</p>
+                      <p className="mt-0.5 text-xs text-slate-500">Acronym: {unit.acronym || '—'}</p>
                       <p className="mt-2 text-xs text-slate-500">
-                        Diperbarui {formatDate(unit.updated_at)}
+                        Diperbarui {formatDateTime(unit.updated_at)}
                       </p>
                     </div>
                     <UnitActionMenu
@@ -504,26 +361,19 @@ function AdminUnitsPage() {
                         <button
                           type="button"
                           onClick={() => toggleSort(column.sortKey ?? '')}
-                          className={`inline-flex items-center gap-1.5 font-sans text-xs font-semibold normal-case transition hover:text-blue-700 ${isActive ? 'text-blue-700' : 'text-slate-500'}`}
+                          className={`inline-flex items-center gap-1.5 font-sans text-xs font-semibold normal-case transition hover:text-blue-700 ${
+                            isActive ? 'text-blue-700' : 'text-slate-500'
+                          }`}
                         >
                           {column.label}
                           {isActive ? (
                             sortDir === 'asc' ? (
-                              <ArrowUp
-                                className="h-3.5 w-3.5"
-                                aria-hidden="true"
-                              />
+                              <ArrowUp className="h-3.5 w-3.5" aria-hidden="true" />
                             ) : (
-                              <ArrowDown
-                                className="h-3.5 w-3.5"
-                                aria-hidden="true"
-                              />
+                              <ArrowDown className="h-3.5 w-3.5" aria-hidden="true" />
                             )
                           ) : (
-                            <ArrowUpDown
-                              className="h-3.5 w-3.5 opacity-40"
-                              aria-hidden="true"
-                            />
+                            <ArrowUpDown className="h-3.5 w-3.5 opacity-40" aria-hidden="true" />
                           )}
                         </button>
                       ) : (
@@ -537,30 +387,18 @@ function AdminUnitsPage() {
             <tbody className={loading ? 'opacity-50' : ''}>
               {loading && units.length === 0 ? (
                 <tr>
-                  <td
-                    colSpan={5}
-                    className="px-5 py-16 text-center text-sm text-slate-500"
-                  >
-                    Memuat unit�
+                  <td colSpan={5} className="px-5 py-16 text-center text-sm text-slate-500">
+                    Memuat unit…
                   </td>
                 </tr>
               ) : units.length === 0 ? (
                 <tr>
                   <td colSpan={5} className="px-5 py-16 text-center">
-                    <Ruler
-                      className="mx-auto h-10 w-10 text-slate-300"
-                      aria-hidden="true"
-                    />
                     <p className="mt-3 text-sm font-medium text-slate-700">
-                      {search
-                        ? 'Tidak ada unit yang cocok.'
-                        : 'Belum ada unit.'}
+                      {search ? 'Tidak ada unit yang cocok.' : 'Belum ada unit.'}
                     </p>
                     {!search ? (
-                      <Link
-                        to="/admin/units/new"
-                        className={`${primaryButtonClass} mt-5`}
-                      >
+                      <Link to="/admin/units/new" className={`${primaryButtonClass} mt-5`}>
                         <Plus className="h-4 w-4" aria-hidden="true" />
                         Tambah Unit
                       </Link>
@@ -578,14 +416,14 @@ function AdminUnitsPage() {
                     </td>
                     <td className="px-4 py-4">
                       <span className="inline-flex rounded-md bg-slate-100 px-2.5 py-1 font-sans text-xs font-semibold text-slate-700">
-                        {unit.acronym || '�'}
+                        {unit.acronym || '—'}
                       </span>
                     </td>
                     <td className="whitespace-nowrap px-4 py-4 text-xs text-slate-500">
-                      {formatDate(unit.created_at)}
+                      {formatDateTime(unit.created_at)}
                     </td>
                     <td className="whitespace-nowrap px-4 py-4 text-xs text-slate-500">
-                      {formatDate(unit.updated_at)}
+                      {formatDateTime(unit.updated_at)}
                     </td>
                     <td className="px-4 py-4 text-right last:pr-5">
                       <UnitActionMenu
@@ -606,8 +444,7 @@ function AdminUnitsPage() {
         {meta.total > 0 ? (
           <div className="flex flex-col gap-3 border-t border-blue-100 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
             <p className="text-xs text-slate-500">
-              Halaman {meta.current_page} dari {meta.last_page} � {meta.total}{' '}
-              unit
+              Halaman {meta.current_page} dari {meta.last_page} · {meta.total} unit
             </p>
             <div className="flex items-center gap-1.5">
               <button
@@ -625,16 +462,18 @@ function AdminUnitsPage() {
                 return (
                   <span key={number} className="flex items-center gap-1.5">
                     {showEllipsis ? (
-                      <span className="px-1 text-xs text-slate-400">�</span>
+                      <span className="px-1 text-xs text-slate-400">…</span>
                     ) : null}
                     <button
                       type="button"
                       onClick={() => setPage(number)}
                       disabled={loading}
-                      aria-current={
-                        number === meta.current_page ? 'page' : undefined
-                      }
-                      className={`inline-flex h-9 min-w-9 items-center justify-center rounded-md px-2 font-sans text-xs font-semibold transition ${number === meta.current_page ? 'bg-blue-700 text-white' : 'text-slate-600 hover:bg-blue-50 hover:text-blue-700'}`}
+                      aria-current={number === meta.current_page ? 'page' : undefined}
+                      className={`inline-flex h-9 min-w-9 items-center justify-center rounded-md px-2 font-sans text-xs font-semibold transition ${
+                        number === meta.current_page
+                          ? 'bg-blue-700 text-white'
+                          : 'text-slate-600 hover:bg-blue-50 hover:text-blue-700'
+                      }`}
                     >
                       {number}
                     </button>
@@ -643,9 +482,7 @@ function AdminUnitsPage() {
               })}
               <button
                 type="button"
-                onClick={() =>
-                  setPage((current) => Math.min(meta.last_page, current + 1))
-                }
+                onClick={() => setPage((current) => Math.min(meta.last_page, current + 1))}
                 disabled={loading || meta.current_page >= meta.last_page}
                 aria-label="Halaman berikutnya"
                 className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-blue-200 text-blue-700 transition hover:bg-blue-50 disabled:cursor-not-allowed disabled:opacity-40"
@@ -656,105 +493,6 @@ function AdminUnitsPage() {
           </div>
         ) : null}
       </Card>
-
-      {filterOpen ? (
-        <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:px-4">
-          <button
-            type="button"
-            aria-label="Tutup filter"
-            onClick={() => setFilterOpen(false)}
-            className="absolute inset-0 bg-slate-950/40 backdrop-blur-sm"
-          />
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="unit-filter-title"
-            className="relative max-h-[88vh] w-full overflow-y-auto rounded-t-2xl border border-slate-200 bg-white p-5 shadow-2xl sm:max-w-lg sm:rounded-lg sm:p-6"
-          >
-            <div className="mb-5 flex items-start justify-between gap-4">
-              <div>
-                <h2
-                  id="unit-filter-title"
-                  className="font-sans text-lg font-semibold tracking-normal text-slate-900"
-                >
-                  Filter Units
-                </h2>
-                <p className="mt-1 text-sm leading-6 text-slate-500">
-                  Atur urutan dan jumlah baris daftar unit.
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setFilterOpen(false)}
-                aria-label="Tutup filter"
-                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-slate-500 transition hover:bg-slate-100 hover:text-slate-900"
-              >
-                <X className="h-4 w-4" aria-hidden="true" />
-              </button>
-            </div>
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div>
-                <label className={labelClass}>Urutkan</label>
-                <select
-                  value={sortBy ? `${sortBy}:${sortDir}` : ''}
-                  onChange={(event) => {
-                    const [key, dir] = event.target.value.split(':')
-                    setSortBy(key || '')
-                    setSortDir(dir === 'desc' ? 'desc' : 'asc')
-                    setPage(1)
-                  }}
-                  className={inputClass}
-                >
-                  <option value="">Default</option>
-                  <option value="name:asc">Nama A�Z</option>
-                  <option value="name:desc">Nama Z�A</option>
-                  <option value="acronym:asc">Acronym A�Z</option>
-                  <option value="acronym:desc">Acronym Z�A</option>
-                  <option value="created_at:desc">Terbaru dibuat</option>
-                  <option value="updated_at:desc">Terbaru diubah</option>
-                </select>
-              </div>
-              <div>
-                <label className={labelClass}>Per Halaman</label>
-                <select
-                  value={perPage}
-                  onChange={(event) => {
-                    setPerPage(Number(event.target.value))
-                    setPage(1)
-                  }}
-                  className={inputClass}
-                >
-                  <option value={15}>15</option>
-                  <option value={30}>30</option>
-                  <option value={50}>50</option>
-                </select>
-              </div>
-            </div>
-            <div className="mt-6 flex flex-col-reverse gap-2 border-t border-slate-200 pt-4 sm:flex-row sm:items-center sm:justify-between">
-              <button
-                type="button"
-                onClick={() => {
-                  setSortBy('')
-                  setSortDir('asc')
-                  setPerPage(15)
-                  setPage(1)
-                }}
-                disabled={activeFilterCount === 0}
-                className={secondaryButtonClass}
-              >
-                Reset Filter
-              </button>
-              <button
-                type="button"
-                onClick={() => setFilterOpen(false)}
-                className={primaryButtonClass}
-              >
-                Selesai
-              </button>
-            </div>
-          </div>
-        </div>
-      ) : null}
 
       {deleteTarget ? (
         <div className="fixed inset-0 z-50 flex items-center justify-center px-4">
@@ -810,7 +548,7 @@ function AdminUnitsPage() {
                 disabled={deleting}
                 className={dangerButtonClass}
               >
-                {deleting ? 'Menghapus�' : 'Hapus Unit'}
+                {deleting ? 'Menghapus…' : 'Hapus Unit'}
               </button>
             </div>
           </div>
